@@ -1,11 +1,11 @@
-import { createClient } from "@supabase/supabase-js"
 import { type NextRequest, NextResponse } from "next/server"
-
-// Initialize Supabase client with service role key for elevated privileges
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+import { getSupabaseServer } from "@/lib/supabase-server"
 
 export async function POST(req: NextRequest) {
   try {
+    const supabase = getSupabaseServer()
+    if (!supabase) return NextResponse.json({ error: "Image storage is not configured" }, { status: 503 })
+
     const { imageUrl } = await req.json()
 
     if (!imageUrl) {

@@ -1,8 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabaseServer } from "@/lib/supabase-server"
+import { getSupabaseServer } from "@/lib/supabase-server"
 
 export async function POST(request: NextRequest) {
   try {
+    const supabaseServer = getSupabaseServer()
+    if (!supabaseServer) return NextResponse.json({ error: "Image storage is not configured" }, { status: 503 })
+
     const formData = await request.formData()
     const file = formData.get("file") as File
 

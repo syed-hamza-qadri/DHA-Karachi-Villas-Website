@@ -1,6 +1,6 @@
 "use client"
 
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useEffect, useState } from "react"
 import { Clock3, Mail, MapPin, Phone, Send } from "lucide-react"
 import { sendContactEmail } from "@/lib/send-email"
 
@@ -10,6 +10,9 @@ export default function ContactPage() {
   const [form, setForm] = useState(initialForm)
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const update = (key: keyof typeof initialForm, value: string) => setForm((current) => ({ ...current, [key]: value }))
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("purpose") === "listing") setForm((current) => ({ ...current, purpose: "Listing a property" }))
+  }, [])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setState("sending")

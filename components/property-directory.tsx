@@ -12,6 +12,14 @@ export function PropertyDirectory() {
   const [status, setStatus] = useState("")
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search)
+    const requestedStatus = searchParams.get("status")
+    const requestedSearch = searchParams.get("search") || searchParams.get("area") || ""
+    setQuery(requestedSearch)
+    setStatus(requestedStatus === "for-sale" ? "For Sale" : requestedStatus === "for-rent" ? "For Rent" : "")
+  }, [])
+
+  useEffect(() => {
     let active = true
 
     void (async () => {
