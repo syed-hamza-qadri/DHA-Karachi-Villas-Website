@@ -9,7 +9,8 @@ const gb = (b: number) => (b / 1000 ** 3).toFixed(2)
 export function StorageMeter() {
   const [m, setM] = useState<Meter | null>(null)
   useEffect(() => { void fetch("/api/admin/storage", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setM).catch(() => {}) }, [])
-  if (!m) return null
+  // Healthy storage lives on the dashboard; only interrupt the listing screens when it needs attention.
+  if (!m || m.level === "ok") return null
   const color = m.level === "critical" ? "#b3261e" : m.level === "warning" ? "#c77700" : "#2f7d4f"
   return (
     <div className="mb-5 rounded-xl border border-slate-200 bg-white p-3" role="status">

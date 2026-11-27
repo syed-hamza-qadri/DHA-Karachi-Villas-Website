@@ -15,7 +15,7 @@ export default function PerformancePage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">Page speed</h1><p className="text-sm text-[#667789]">Measured in real visitors&apos; browsers (no personal data). LCP is how long the main content takes to appear.</p></div>
+        <div><h1 className="adm-h1">Page speed</h1><p className="text-sm text-[#667789]">Measured in real visitors&apos; browsers (no personal data). LCP is how long the main content takes to appear.</p></div>
         <div className="flex gap-1.5">{[1, 7, 30].map((d) => <button key={d} type="button" onClick={() => setDays(d)} className={`rounded-full px-3 py-1.5 text-sm ${days === d ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>{d === 1 ? "24 hours" : `${d} days`}</button>)}</div>
       </div>
       <Card title="How to read this" subtitle={`${total} page loads measured in this period`}>

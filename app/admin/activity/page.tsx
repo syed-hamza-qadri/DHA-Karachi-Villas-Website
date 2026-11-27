@@ -20,7 +20,7 @@ export default function ActivityPage() {
 
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-semibold">Activity log</h1><p className="text-sm text-[#667789]">A permanent record of who changed what. Logging is on: {meta.total} events recorded{meta.last ? `, the latest on ${new Date(meta.last).toLocaleString("en-PK")}` : ""}.</p></div>
+      <div><h1 className="adm-h1">Activity log</h1><p className="text-sm text-[#667789]">A permanent record of who changed what. Logging is on: {meta.total} events recorded{meta.last ? `, the latest on ${new Date(meta.last).toLocaleString("en-PK")}` : ""}.</p></div>
       <div className="flex flex-wrap gap-1.5">
         <button type="button" onClick={() => setAction("")} className={`rounded-full px-3 py-1.5 text-sm ${action === "" ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>All</button>
         {actions.map((a) => <button key={a.action} type="button" onClick={() => setAction(a.action)} className={`rounded-full px-3 py-1.5 text-sm ${action === a.action ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>{labels[a.action] ?? a.action} ({a.n})</button>)}

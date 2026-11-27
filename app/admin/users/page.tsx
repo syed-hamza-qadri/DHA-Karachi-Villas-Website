@@ -36,7 +36,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-semibold">Team access</h1><p className="text-sm text-[#667789]">Give other people access. Owners can do everything; editors manage listings, enquiries and email but cannot delete listings or manage people.</p></div>
+      <div><h1 className="adm-h1">Team access</h1><p className="text-sm text-[#667789]">Give other people access. Owners can do everything; editors manage listings, enquiries and email but cannot delete listings or manage people.</p></div>
       <form onSubmit={add} className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#e3e9ee] bg-white p-5 shadow-sm">
         <label className="min-w-[14rem] flex-1"><span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#667789]">Email address</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm" /></label>
         <label><span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#667789]">Role</span><select value={newRole} onChange={(e) => setNewRole(e.target.value as "owner" | "editor")} className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm"><option value="editor">Editor</option><option value="owner">Owner</option></select></label>

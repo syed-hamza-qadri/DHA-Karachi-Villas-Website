@@ -159,7 +159,7 @@ function EmailsInner() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">Emails</h1><p className="text-sm text-[#667789]">Send and receive as info@dhakv.com (company) or farhan@dhakv.com (personal).</p></div>
+        <div><h1 className="adm-h1">Emails</h1><p className="text-sm text-[#667789]">Send and receive as info@dhakv.com (company) or farhan@dhakv.com (personal).</p></div>
         <div className="flex gap-2">
           <button type="button" onClick={() => sync(false)} disabled={syncing} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm disabled:opacity-60"><RefreshCw size={15} className={syncing ? "animate-spin" : ""} />Check for new mail</button>
           <button type="button" onClick={() => setCompose(blank())} className="inline-flex items-center gap-2 rounded-xl bg-[#142b3a] px-4 py-2 text-sm font-semibold text-white"><PenSquare size={15} />Compose</button>
@@ -167,7 +167,7 @@ function EmailsInner() {
       </div>
       {note ? <p className="text-sm text-[#2f7d4f]" role="status">{note}</p> : null}
 
-      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="rounded-2xl border border-[#e3e9ee] bg-white shadow-sm">
           <div className="flex gap-1 border-b border-slate-200 p-2">
             {tabs.map(({ id, label, icon: Icon, n }) => <button key={id} type="button" onClick={() => { setFolder(id); setSel(null) }} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm ${folder === id ? "bg-[#142b3a] text-white" : "text-[#667789] hover:bg-slate-100"}`}><Icon size={15} />{label}{n ? <span className="rounded-full bg-[#c83b4d] px-1.5 text-[10px] font-bold text-white">{n}</span> : null}</button>)}

@@ -30,7 +30,7 @@ export default function EnquiriesPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">Enquiries</h1><p className="text-sm text-[#667789]">Every website enquiry is saved here and emailed to the team.</p></div>
+        <div><h1 className="adm-h1">Enquiries</h1><p className="text-sm text-[#667789]">Every website enquiry is saved here and emailed to the team.</p></div>
         <div className="flex flex-wrap gap-1.5">
           {["all", "new", "contacted", "closed", "spam"].map((s) => <button key={s} type="button" onClick={() => setFilter(s)} className={`rounded-full px-3 py-1.5 text-sm capitalize ${filter === s ? "bg-[#142b3a] text-white" : "bg-white text-[#667789] border border-slate-200"}`}>{s}{s !== "all" && counts[s] ? ` (${counts[s]})` : ""}</button>)}
         </div>

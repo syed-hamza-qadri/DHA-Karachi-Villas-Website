@@ -729,3 +729,26 @@ body { background: var(--catalog-surface); color: var(--catalog-ink); font-famil
 /* Inside the admin shell the page already has its own padding */
 .dha-admin-shell { min-height: 0; padding-top: 0; padding-bottom: 2rem; }
 .dha-admin-shell::before { display: none; }
+
+/* ---- Admin: motion and finishing touches ---- */
+@keyframes adm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes adm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes adm-pop { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes adm-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes adm-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes adm-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.adm-rise { animation: adm-rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+.adm-fade { animation: adm-fade .3s ease both; }
+.adm-pop { animation: adm-pop .22s cubic-bezier(.2, .7, .2, 1) both; }
+.adm-sheet { animation: adm-sheet .3s cubic-bezier(.2, .7, .2, 1) both; }
+.adm-draw { animation: adm-draw 1s ease-out both; }
+.adm-skeleton { background: linear-gradient(90deg, #eaeff3 25%, #f6f8fa 50%, #eaeff3 75%); background-size: 200% 100%; animation: adm-shimmer 1.4s linear infinite; }
+.adm-h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.adm :is(a, button, [role="tab"]):focus-visible { outline: 2px solid #c83b4d; outline-offset: 2px; }
+.adm table { border-collapse: separate; border-spacing: 0; }
+.adm tbody tr { transition: background-color .15s; }
+.adm tbody tr:hover { background: #f6f8fa; }
+@media (prefers-reduced-motion: reduce) {
+  .adm-rise, .adm-fade, .adm-pop, .adm-sheet, .adm-draw, .adm-skeleton { animation: none !important; }
+}
+.dha-admin-shell > .flex:first-child h1, .dha-admin-shell .max-w-4xl > .mb-8 h1 { font-family: var(--font-sans), Arial, sans-serif; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
