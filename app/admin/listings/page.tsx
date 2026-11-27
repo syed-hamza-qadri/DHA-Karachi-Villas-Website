@@ -944,14 +944,14 @@ export default function AdminListingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="edit-area-slug" className="text-sm font-medium">Area (DHA or Clifton)</Label>
-                    <select id="edit-area-slug" value={editFormData.areaSlug} onChange={(e) => handleEditInputChange("areaSlug", e.target.value)} className="w-full h-10 rounded-xl border border-slate-300 px-3 bg-white">
+                    <select id="edit-area-slug" value={editFormData.areaSlug} onChange={(e) => handleEditInputChange("areaSlug", e.target.value)} className="w-full h-10 rounded-xl border border-slate-300 px-3 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/40">
                       <option value="">Detect from location</option>
                       <AreaOptions />
                     </select>
                   </div>
                   <div>
                     <Label htmlFor="edit-availability" className="text-sm font-medium">Listing status</Label>
-                    <select id="edit-availability" value={editFormData.availability} onChange={(e) => handleEditInputChange("availability", e.target.value)} className="w-full h-10 rounded-xl border border-slate-300 px-3 bg-white">
+                    <select id="edit-availability" value={editFormData.availability} onChange={(e) => handleEditInputChange("availability", e.target.value)} className="w-full h-10 rounded-xl border border-slate-300 px-3 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/40">
                       <option value="active">Available</option>
                       <option value="under_offer">Under offer</option>
                       <option value="sold">Sold</option>

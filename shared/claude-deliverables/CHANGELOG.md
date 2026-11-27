@@ -148,3 +148,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Git | Branch backend-neon-r2 created from main; commits 187aef1 (content/SEO pages), e49879a (backend), 80f565b (phone fix); pushed. main and production untouched |
 | Files changed in the fix | app/globals.css (one rule: .catalog-detail-grid > * { min-width: 0 }) |
 | Test result | Preview Ready; automated route, cache, security and 360 px layout checks pass (QA_REPORT) |
+
+## 2026-11-28: UI regressions fixed after owner review
+
+| Field | Detail |
+| --- | --- |
+| Files | app/areas/page.tsx (rewritten), app/areas/[slug]/page.tsx (chips, empty-state link), app/not-found.tsx (new), app/globals.css (filter columns, chip styles, phone area cards), app/add-property/page.tsx and app/admin/listings/page.tsx (dropdown text size) |
+| Reason | Owner reported the UI looked bad; inspection found the areas page cards overlapping, the filter bar wrapping, an unstyled black 404 |
+| Test result | tsc exit 0; production build exit 0; screenshots reviewed on desktop and phone (see QA_REPORT round 2) |

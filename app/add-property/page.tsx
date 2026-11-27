@@ -439,14 +439,14 @@ export default function AddPropertyPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label htmlFor="area-slug" className="text-sm font-medium text-slate-700">Area (DHA or Clifton)</Label>
-                  <select id="area-slug" value={formData.areaSlug} onChange={(e) => handleInputChange("areaSlug", e.target.value)} className="mt-1 w-full h-10 rounded-xl border border-slate-300 px-3 bg-white">
+                  <select id="area-slug" value={formData.areaSlug} onChange={(e) => handleInputChange("areaSlug", e.target.value)} className="mt-1 w-full h-10 rounded-xl border border-slate-300 px-3 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/40">
                     <option value="">Detect from location</option>
                     <AreaOptions />
                   </select>
                 </div>
                 <div>
                   <Label htmlFor="availability" className="text-sm font-medium text-slate-700">Listing status</Label>
-                  <select id="availability" value={formData.availability} onChange={(e) => handleInputChange("availability", e.target.value)} className="mt-1 w-full h-10 rounded-xl border border-slate-300 px-3 bg-white">
+                  <select id="availability" value={formData.availability} onChange={(e) => handleInputChange("availability", e.target.value)} className="mt-1 w-full h-10 rounded-xl border border-slate-300 px-3 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/40">
                     <option value="active">Available (publish now)</option>
                     <option value="hidden">Hidden (save as draft)</option>
                     <option value="under_offer">Under offer</option>

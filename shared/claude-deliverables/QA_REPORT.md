@@ -88,3 +88,18 @@ Branch `backend-neon-r2` was pushed (commits 187aef1 content/SEO pages, e49879a 
 | Headers | HSTS, nosniff, X-Frame-Options present; no X-Powered-By |
 | Phone layout at 360 px (iframe measurement) | first run found a real bug: property pages scrolled sideways (page 1229 px wide) because the 15-thumbnail strip widened the grid; fixed in 80f565b; re-measured 20 pages (home, properties, areas, area page, contact, guides, faq, sell, admin, 11 property pages): no overflow, 0 broken images |
 | Admin sign-in with a real emailed code, real add/edit/upload through the forms, contact form delivery to a real inbox | NOT done on the preview (needs the owner inbox; contact submission would also email the business address) |
+
+## Visual QA round 2 (2026-11-28) after the owner reported broken UI
+
+The owner reported that the UI had become very bad, especially the areas page. Cause: my earlier QA measured overflow and HTTP status but I had not looked at the rendered /areas page or the filter bar, and the earlier phone emulation only cropped. Real problems found by looking and fixed:
+
+| Page | Problem | Fix |
+| --- | --- | --- |
+| /areas | I nested small sub-area links inside the card grid, so the card styles were applied to them and the cards overlapped | Cards restored to the original design, one link per area; sub-areas (extensions, zones, sectors, blocks) shown in a separate chip panel with listing counts |
+| /properties | A third dropdown (Area) pushed the Clear filters button onto a second row | Grid columns widened to 4 (search, area, buy/rent, clear) |
+| /areas on phones | Explore listings text overlapped the description | On phones the link sits on its own line under the text; cards shortened |
+| /areas/[slug] | Sub-area links were plain underlined text | Same chip style |
+| 404 pages | Default framework 404 was a plain black screen | Branded 404 in the site design (still HTTP 404) |
+| Admin forms | New dropdowns used a larger font than the other fields | Same text size and focus ring |
+
+Method: Edge driven through the DevTools protocol with real phone emulation (390 px, mobile user agent, touch) and a signed-in test admin session. Pages looked at (screenshots reviewed): home, properties, property detail, areas, area pages, contact, 404 on desktop and phone; admin listings, add property and enquiries on desktop; admin listings on phone. No horizontal overflow on any phone page. Test admin data was removed afterwards (0 leftovers in Neon).
