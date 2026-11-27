@@ -86,3 +86,14 @@ Verification:
 Challenge / concern:
 Next person should:
 ```
+
+## 2026-11-27 Claude: admin dashboard phase
+
+Date: 2026-11-27
+Owner: Claude
+Task: Replace the single admin listing screen with a real multi-page dashboard (properties, mailbox, team, activity, page speed).
+Files touched: app/admin/**, app/api/admin/**, app/api/metrics, app/api/webhooks/resend, components/admin/**, components/site-chrome.tsx, components/perf-beacon.tsx, lib/{dashboard,mail,mail-accounts,email-templates,admin-auth}.ts, scripts/migration/{apply-sql.mjs,sql/002_dashboard.sql}, app/globals.css, app/layout.tsx. Commit 7e7c704 on backend-neon-r2.
+What changed: see claude-deliverables/CHANGELOG.md (dashboard entry).
+Verification: tsc 0, build 0, 33/33 API checks, inbound mail loop, screenshots on desktop and phone, preview route checks. QA_REPORT.md.
+Challenge / concern: sender domain assumed dhakv.com (D-43); webhook not configured yet (R8); real owner sign-in on preview not yet done (R23).
+Next person should: review the branch diff; run the owner test list in STATUS.md; do not merge to main without the owner's go-ahead.

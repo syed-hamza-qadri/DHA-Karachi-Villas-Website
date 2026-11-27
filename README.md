@@ -36,13 +36,26 @@ Without `DATABASE_URL` the public pages render empty states and admin sign-in is
 | `RESEND_API_KEY` | Email (server only). Prefer a restricted "sending access" key in production |
 | `EMAIL_FROM`, `ENQUIRY_TO_EMAIL` | Optional. Defaults: `DHA Karachi Villas <noreply@dhakv.com>` and the business email |
 | `ADMIN_EMAILS` | Migration script only: seeds the first owner(s). Staff are then managed in the `admin_users` table |
+| `RESEND_WEBHOOK_SECRET` | Optional. Verifies the Resend inbound webhook (`/api/webhooks/resend`) |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | Optional. Defaults to `/media`; set to a custom media domain later |
 
 ## Admin dashboard
 
-`/admin/listings`, `/add-property` and `/admin/enquiries` require a staff sign-in: enter an allow-listed email, receive a 6-digit code (valid 10 minutes, 5 tries), and get a 12-hour httpOnly session. Roles: **owner** (everything, including delete) and **editor** (add and edit, no delete). Every change is written to `audit_log`. The dashboard shows the storage meter (free R2 allowance) and warns at 70% and 90%.
+Everything under `/admin` (noindex) needs a staff sign-in: enter an allow-listed email, receive a 6-digit code (valid 10 minutes, 5 tries), and get a 12-hour httpOnly session. Roles: **owner** (everything, including delete and team access) and **editor** (listings, enquiries and mail; no delete, no team access).
 
-To add staff, insert into `admin_users` (email, role) or use `ADMIN_EMAILS` with `scripts/migration/05-neon-app-schema.mjs`.
+| Page | What it does |
+| --- | --- |
+| `/admin` | Dashboard: counts (properties, images, videos, enquiries, unread mail, team, storage), donut and line charts, top areas, recent activity |
+| `/admin/properties`, `/admin/properties/new` | List, search, filter, add, edit, delete listings (old `/admin/listings` and `/add-property` redirect here) |
+| `/admin/emails` | Mailbox: send as `info@dhakv.com` (company) or `farhan@dhakv.com` (personal), To / CC / BCC, templates, inbox via "Check for new mail" |
+| `/admin/enquiries` | Website enquiries (also emailed to the team) |
+| `/admin/users` | Owner only: give or remove access, change role, last sign-in |
+| `/admin/activity` | Audit log: sign-ins, listing changes, uploads, email sends, user changes |
+| `/admin/performance` | Real-visitor page speed (TTFB, LCP, load) per page type, from a first-party beacon (no cookies) |
+
+Optional instant inbound mail: set `RESEND_WEBHOOK_SECRET` and add a Resend webhook for `email.received` pointing to `/api/webhooks/resend`. Without it, use "Check for new mail".
+
+Database changes for the dashboard are in `scripts/migration/sql/002_dashboard.sql` (apply with `node scripts/migration/apply-sql.mjs 002_dashboard.sql`). The first owner is seeded with `ADMIN_EMAILS` (`scripts/migration/05-neon-app-schema.mjs`); after that the owner adds people at `/admin/users`.
 
 ## Media pipeline
 

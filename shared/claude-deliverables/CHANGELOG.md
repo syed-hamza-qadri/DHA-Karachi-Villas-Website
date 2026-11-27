@@ -156,3 +156,20 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Files | app/areas/page.tsx (rewritten), app/areas/[slug]/page.tsx (chips, empty-state link), app/not-found.tsx (new), app/globals.css (filter columns, chip styles, phone area cards), app/add-property/page.tsx and app/admin/listings/page.tsx (dropdown text size) |
 | Reason | Owner reported the UI looked bad; inspection found the areas page cards overlapping, the filter bar wrapping, an unstyled black 404 |
 | Test result | tsc exit 0; production build exit 0; screenshots reviewed on desktop and phone (see QA_REPORT round 2) |
+
+## 2026-11-27: Admin dashboard (multi-page) with mailbox, team access, activity log and page speed
+
+| Field | Detail |
+| --- | --- |
+| Commit | 7e7c704 on branch backend-neon-r2 (pushed; main and production untouched) |
+| New pages | /admin (dashboard: counts of properties, images, videos, enquiries, unread mail, team, storage; donut charts for status and sale/rent, line charts for listings over time and enquiries per day, top areas and types), /admin/properties (+ /new), /admin/emails, /admin/enquiries, /admin/users, /admin/activity, /admin/performance. /admin/listings and /add-property redirect |
+| New API routes | /api/admin/dashboard, performance, users (+[email]), activity, emails (+sync, [id]); /api/metrics (page-speed beacon); /api/webhooks/resend (optional, signature checked) |
+| New libs/components | lib/dashboard.ts, lib/mail.ts, lib/mail-accounts.ts, lib/email-templates.ts; components/admin/{shell,charts,storage-meter}.tsx, components/site-chrome.tsx, components/perf-beacon.tsx |
+| Database | scripts/migration/sql/002_dashboard.sql (tables emails and page_metrics; admin_users.created_by and last_login_at); applied to Neon with scripts/migration/apply-sql.mjs |
+| Mail | Send as info@dhakv.com (company, shown on the website) or farhan@dhakv.com (personal, not shown). To, CC, BCC (CC/BCC under "Cc / Bcc"), subject, body, templates, optional branded letterhead. Inbox is filled by "Check for new mail" (Resend Receiving API). Daily cap 80, max 20 recipients |
+| Team | Owner can invite editors or owners, change role, remove access; removed users' sessions stop at once; last owner cannot be removed |
+| Logs | audit_log already recorded logins, listing create/update/delete, uploads, email send, user changes; now readable at /admin/activity with totals and last event time |
+| Page speed | First-party beacon (no cookies, no personal data) records TTFB, FCP, LCP, load, CLS per page type; admin and API paths are never recorded |
+| Layout | Admin pages no longer show the public header/footer (SiteChrome); admin has its own sidebar |
+| Polish after visual review | Sidebar email truncates and role chip sits on its own line; "All pages" link no longer wraps; extra top padding on property screens removed; admin listing images lazy-loaded |
+| Test result | tsc exit 0; production build exit 0; dashboard/team/mail/webhook/metrics/activity checks 33/33; inbound mail loop verified; all test rows removed from Neon |

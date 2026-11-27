@@ -194,6 +194,10 @@ The site now reads **Neon PostgreSQL** (data) and **Cloudflare R2** (images; vid
 
 Property IDs are free text with mixed formats; keep them as text. Listings keep their original free-text location; `area_slug` is derived.
 
+## Admin dashboard (added 2026-11-27)
+
+Admin lives at /admin (noindex, own sidebar, no public header/footer): Dashboard, Properties (+ add), Emails, Enquiries, Team access (owner only), Activity log, Page speed. Mail: Resend send and receive, senders info@dhakv.com (company) and farhan@dhakv.com (personal). Logs: audit_log is written for logins, listing changes, uploads, email sends and user changes. Page speed: first-party beacon into page_metrics. Details: claude-deliverables/CHANGELOG.md, DECISION_LOG.md D-42 to D-46.
+
 ## Immediate recommended next move
 
-Backend, storage, admin and enquiry flow are implemented and verified locally. Next: Vercel preview deployment with environment variables, live QA (including phones), final delta backup, merge, 14-day rollback window, secret rotation. Then individual video upload, inbound email, Turnstile, CSP, the live AI assistant and the Next.js upgrade.
+Backend, storage, admin and enquiry flow are implemented and verified locally. Next: Vercel preview deployment with environment variables, live QA (including phones), final delta backup, merge, 14-day rollback window, secret rotation. Then website content/SEO editor, external analytics, video upload, instant inbound-mail webhook, Turnstile, CSP, the live AI assistant and the Next.js upgrade.

@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-11-28
+Last updated: 2026-11-27 (dashboard phase)
 Owner: Claude. Reviewer: Codex. Companion files: CHANGELOG, BACKUP_MANIFEST, MIGRATION_REPORT, QA_REPORT, OPEN_ISSUES, DECISION_LOG, QUESTIONS_FOR_CODEX.
 
 **State: backend complete and verified locally AND on a Vercel PREVIEW (branch backend-neon-r2). Production (www.dhakv.com) still runs the old code. Finalization is NOT claimed until the owner signs in to the admin on the preview, the branch is merged and watched.**
@@ -15,6 +15,7 @@ Owner: Claude. Reviewer: Codex. Companion files: CHANGELOG, BACKUP_MANIFEST, MIG
 | Fast image variants for every image | 3534 WebP files, 69 KB average, all 1036 references covered |
 | Website reads Neon and R2 only; Supabase removed from code | grep: 0 references; build passes with type checking on |
 | Admin: email-code login, roles, audit log, add/edit/delete, upload/delete with R2 cleanup, storage meter, enquiries inbox | QA_REPORT.md: 36/36 end-to-end checks |
+| Admin dashboard (multi-page): stats and charts, properties, mailbox (send/receive, CC/BCC, templates, info@ and farhan@), team access, activity log, page speed | QA_REPORT.md dashboard phase: 33/33 API checks, inbound mail loop, screenshots reviewed; Vercel preview checked (commit 7e7c704) |
 | Enquiries saved to Neon and emailed through Resend (domain verified) | QA_REPORT.md contact section |
 | Locations (DHA phases, extensions, zones, Clifton blocks) in filters, admin, area pages, chatbot | 27 area pages, 68/70 listings mapped |
 | Social links (Facebook, Instagram, WhatsApp) in footer, contact page, property sidebar, schema, chatbot | lib/site.ts (Facebook URL needs client confirmation, R4) |
@@ -27,14 +28,14 @@ Nothing running. Waiting on the owner for the Vercel environment variables and a
 
 ## Exact next step
 
-1. Owner opens the preview (https://dha-karachi-villas-website-git-backend-neon-r2-hamzaclients2154.vercel.app), signs in at /admin/listings with the emailed code, adds a test listing with photos, edits it, deletes it, and sends no real enquiry (or sets ENQUIRY_TO_EMAIL first).
+1. Owner opens the preview (https://dha-karachi-villas-website-git-backend-neon-r2-hamzaclients2154.vercel.app), signs in at /admin with the emailed code, adds a test listing with photos, edits it, deletes it, and sends no real enquiry (or sets ENQUIRY_TO_EMAIL first).
 2. Client decision on Vercel Hobby versus Pro (OPEN_ISSUES R5) before go-live.
 3. Final delta backup of Supabase (scripts 01, 02, 03, 04 are re-runnable), then merge the branch to main; Vercel deploys production; 48-hour watch; 14-day rollback window.
 4. Rotate every secret that appeared in chat and mark Vercel variables Sensitive (R2).
 
 ## Not finished (genuine)
 
-Video upload UI, inbound email in the dashboard, Turnstile, CSP, live AI assistant, Next major upgrade, Facebook link confirmation. All listed in OPEN_ISSUES.md with severity.
+Video upload UI, website content/SEO editor, external analytics, instant inbound-mail webhook, Turnstile, CSP, live AI assistant, Next major upgrade, Facebook link confirmation. All listed in OPEN_ISSUES.md with severity.
 
 ## Accounts and environments (no secrets)
 

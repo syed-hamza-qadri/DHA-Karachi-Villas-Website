@@ -11,11 +11,11 @@ Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code
 | R5 | high | CONFIRMED on 2026-11-28 (Vercel dashboard): team Hamza Client Projects is on the **Hobby** plan. Vercel Hobby is for personal, non-commercial use only. The project currently has no environment variables | A business website on Hobby breaches Vercel terms and has tighter limits | Client or owner upgrades to Vercel Pro (about USD 20 per user per month) before or at go-live, or moves hosting to a provider whose free tier allows commercial use (for example Cloudflare). This is a cost decision for the client and affects the zero-budget goal; present both options |
 | R6 | medium | Next.js 14 is out of support; the earlier audit counted 63 production dependency findings and many packages are pinned to latest | Known vulnerabilities remain even after the 14.2.35 patch | Separate release after go-live: upgrade Next and dependencies, pin versions, add CI |
 | R7 | medium | Video upload in the admin is not built. Ready: schema fields (video_*), player on the property page (tap to load, no autoplay), /media range support, rule set in D-19 | Client cannot add videos yet | Build direct-to-R2 presigned upload plus bucket CORS (needs the dashboard or an admin token), transcode guidance, poster upload |
-| R8 | medium | Inbound email is not shown in the dashboard. Resend receiving is enabled on dhakv.com | Replies sent to the business address are not in the admin | Add a Resend webhook route and an inbox table; or keep Gmail for replies in release one |
+| R8 | low | Inbound email is pulled on demand (Check for new mail); the instant webhook is built but not configured | New mail appears only after a check or sync | After production deploy: add RESEND_WEBHOOK_SECRET in Vercel and a Resend webhook for email.received to /api/webhooks/resend |
 | R9 | medium | No bot challenge on forms (Cloudflare Turnstile). Present: honeypot, validation, rate limits | Determined spam could still get through | Create a Turnstile widget in the Cloudflare account and verify the token server-side |
 | R10 | medium | No Content-Security-Policy header | Less defence in depth against XSS | Add CSP in report-only mode with nonces for JSON-LD, then enforce |
 | R11 | medium | dhakv.com DNS is not on Cloudflare. Media is served through the site's own /media route (works, CDN-cached) | Image bytes use Vercel bandwidth when not already cached; a custom media domain is not possible yet | Optional later: move DNS to Cloudflare and set NEXT_PUBLIC_MEDIA_BASE_URL to a media subdomain |
-| R12 | medium | Admin allow-list contains one owner (hamzaclients2154@gmail.com). Client staff are not added | Client staff cannot sign in | Owner provides emails; insert into admin_users (role owner or editor) |
+| R12 | medium | Admin has one owner (hamzaclients2154@gmail.com). Client staff are not added yet | Client staff cannot sign in | Owner signs in and adds people at /admin/users (no database edit needed any more) |
 | R13 | medium | 212 originals in R2 are not referenced by any property | They use about 17% of the image storage | Owner decides whether to purge them (one command) |
 | R14 | low | Phone layouts: 20 pages measured at 360 px on the preview (no horizontal overflow, no broken images). A real device check by the owner is still advised | Small visual differences possible | Owner glances at the preview on a phone |
 | R15 | medium | Supabase project DHAKV and the old Vercel project still exist | Owner wants them removed after go-live | Keep at least 14 days after verified go-live; deletion needs separate explicit owner confirmation; rotate DB password then |
@@ -24,6 +24,15 @@ Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code
 | R18 | low | Chatbot is still scripted (now knows social links and area pages); no live AI | Expected by the plan | Phase 3 after backend is stable (knowledge base, usage cap, handoff) |
 | R19 | low | Questions for Codex (QUESTIONS_FOR_CODEX.md, 24 items) have no recorded answers; Claude proceeded with its documented proposals | Codex may disagree | Codex answers or challenges in WORKLOG.md; Claude will adjust |
 | R20 | low | The change is committed on branch backend-neon-r2 (3 commits: content/SEO pages, backend, phone fix) and not yet merged to main | Review needed | Codex reviews the branch diff or the PR |
+
+## Added in the dashboard phase (2026-11-27)
+
+| ID | Severity | Issue | Impact | Next action |
+| --- | --- | --- | --- | --- |
+| R21 | medium | Sender domain assumed to be dhakv.com ("thakb.com" in the owner's message) for info@ and farhan@ | Wrong domain means mail is not delivered | Owner confirms; both mailboxes must exist as Resend receiving addresses on that domain |
+| R22 | medium | Website content and SEO editor (titles, descriptions, page text) and external analytics (Cloudflare, Vercel, Google Search Console), plus SEO/GEO/AEO tooling, are not built | Content changes still need a developer | Next phase after listings, mail and team are accepted |
+| R23 | low | Owner has not yet signed in on the preview with a real code, nor sent a real mail from the preview | Production Resend path untested from Vercel | Owner test list in STATUS.md |
+| R24 | low | Page-speed numbers are real-visitor only; the preview has no real visitors, so the page is empty until traffic arrives | Looks empty at first | Expected; fills after go-live |
 
 ## Fixed in code (for Codex to verify)
 

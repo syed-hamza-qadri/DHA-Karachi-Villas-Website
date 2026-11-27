@@ -103,3 +103,24 @@ The owner reported that the UI had become very bad, especially the areas page. C
 | Admin forms | New dropdowns used a larger font than the other fields | Same text size and focus ring |
 
 Method: Edge driven through the DevTools protocol with real phone emulation (390 px, mobile user agent, touch) and a signed-in test admin session. Pages looked at (screenshots reviewed): home, properties, property detail, areas, area pages, contact, 404 on desktop and phone; admin listings, add property and enquiries on desktop; admin listings on phone. No horizontal overflow on any phone page. Test admin data was removed afterwards (0 leftovers in Neon).
+
+## Dashboard phase (2026-11-27)
+
+Scripts live in the Claude scratchpad (not in Git): e2e-admin2.mjs (API checks), inbound-loop.mjs (mail loop), shots/shoot.mjs (Edge screenshots with phone emulation). Mail in tests only goes to Resend test inboxes (delivered@resend.dev) except the inbound loop, which sends one message from farhan@dhakv.com to info@dhakv.com and archives then deletes it.
+
+| Area | Result |
+| --- | --- |
+| Dashboard data | 70 properties, 966 image references, 0 videos, 30-day enquiry series, storage 1.27 GB: PASS |
+| Login needed for every new API (dashboard, users, emails, performance, activity) | 401 without a session: PASS |
+| Team: owner adds editor (invite mail), duplicate refused (409), editor cannot list/add users (403), owner cannot change own access (400), removed editor's session returns 401, last-owner rule enforced | PASS |
+| Mailbox: send as farhan@ with CC and BCC; stored in Sent; branded letterhead; invalid recipient 400; arbitrary sender 400; needs login; archive works | PASS |
+| Inbound: message from farhan@dhakv.com to info@dhakv.com appears in Inbox after sync with direction in, parsed text and html | PASS |
+| Webhook: valid signature 200, bad signature 401 (synthetic secret) | PASS |
+| Page speed beacon: sample accepted 204, grouped per page type, admin and API paths never stored | PASS |
+| Activity log: sign-in, user and email actions recorded; totals and last event reported | PASS |
+| Total API checks | 33/33 |
+| Visual review (Edge, 1280 px desktop and 390 px phone, signed-in test admin) | Dashboard, emails, compose window, properties, add property, enquiries, team, activity, page speed reviewed. Fixed: sidebar email/role wrapping, wrapping "All pages" link, extra top padding on property pages. No horizontal overflow on any admin page |
+| Vercel preview after push (commit 7e7c704) | / /properties /areas /areas/dha-phase-1 /dha-phase-6 /admin/* /sitemap.xml return 200; unknown area 404; /api/admin/dashboard without login 401; /admin shows the sign-in screen. Preview is noindex because it is a Vercel preview |
+| Not done on the preview | Real owner sign-in (code goes to the owner's inbox) and a send/receive test with the production Resend key: owner or Codex to do |
+
+Cleanup: all test admin users, sessions, codes, audit rows, speed samples and test mails were deleted from Neon; remaining: 1 admin user (owner), 70 properties.
