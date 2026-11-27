@@ -701,3 +701,6 @@ body { background: var(--catalog-surface); color: var(--catalog-ink); font-famil
 .catalog-footer-social { display: flex; gap: .6rem; margin-top: 1rem; }
 .catalog-footer-social a { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid currentColor; opacity: .85; transition: opacity .2s ease, transform .2s ease; }
 .catalog-footer-social a:hover { opacity: 1; transform: translateY(-2px); }
+
+/* Phone fix: let grid children shrink so a long thumbnail strip scrolls inside its box instead of widening the page */
+.catalog-detail-grid > * { min-width: 0; }
