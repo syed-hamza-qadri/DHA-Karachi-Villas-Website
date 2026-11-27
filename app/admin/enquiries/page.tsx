@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { Mail, MessageCircle, Phone } from "lucide-react"
+import { Pagination, paginate } from "@/components/pagination"
 import { whatsappLink } from "@/lib/site"
 
 interface Enquiry { id: string; created_at: string; name: string; email: string; phone: string; purpose: string | null; property_type: string | null; message: string; property_id: string | null; status: "new" | "contacted" | "closed" | "spam" }
@@ -13,6 +14,7 @@ export default function EnquiriesPage() {
   const [items, setItems] = useState<Enquiry[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [filter, setFilter] = useState("all")
+  const [page, setPage] = useState(1)
   const [error, setError] = useState("")
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/enquiries", { cache: "no-store" })
@@ -25,6 +27,7 @@ export default function EnquiriesPage() {
     if (r.ok) setItems((cur) => cur.map((e) => (e.id === id ? { ...e, status } : e)))
   }
   const shown = items.filter((e) => filter === "all" || e.status === filter)
+  const view = paginate(shown, page, 10)
   const mailLink = (e: Enquiry) => `/admin/emails?compose=1&to=${encodeURIComponent(e.email)}&name=${encodeURIComponent(e.name)}&property=${encodeURIComponent(e.property_id ?? "")}&enquiry=${e.id}&subject=${encodeURIComponent("Your enquiry to DHA Karachi Villas")}`
 
   return (
@@ -32,13 +35,13 @@ export default function EnquiriesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="adm-h1">Enquiries</h1><p className="text-sm text-[#667789]">Every website enquiry is saved here and emailed to the team.</p></div>
         <div className="flex flex-wrap gap-1.5">
-          {["all", "new", "contacted", "closed", "spam"].map((s) => <button key={s} type="button" onClick={() => setFilter(s)} className={`rounded-full px-3 py-1.5 text-sm capitalize ${filter === s ? "bg-[#142b3a] text-white" : "bg-white text-[#667789] border border-slate-200"}`}>{s}{s !== "all" && counts[s] ? ` (${counts[s]})` : ""}</button>)}
+          {["all", "new", "contacted", "closed", "spam"].map((s) => <button key={s} type="button" onClick={() => { setFilter(s); setPage(1) }} className={`rounded-full px-3 py-1.5 text-sm capitalize ${filter === s ? "bg-[#142b3a] text-white" : "bg-white text-[#667789] border border-slate-200"}`}>{s}{s !== "all" && counts[s] ? ` (${counts[s]})` : ""}</button>)}
         </div>
       </div>
       {error ? <p className="text-red-600">{error}</p> : null}
       {shown.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-[#667789]">No enquiries to show.</p> : (
         <div className="space-y-3">
-          {shown.map((e) => (
+          {view.slice.map((e) => (
             <article key={e.id} className="rounded-2xl border border-[#e3e9ee] bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><div className="flex items-center gap-2"><strong className="text-lg">{e.name}</strong><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${tone[e.status]}`}>{e.status}</span></div>
@@ -53,6 +56,7 @@ export default function EnquiriesPage() {
               </div>
             </article>
           ))}
+          <Pagination page={view.page} pageCount={view.pageCount} total={view.total} size={10} label="enquiries" onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }) }} />
         </div>
       )}
     </div>

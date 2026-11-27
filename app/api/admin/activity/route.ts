@@ -19,5 +19,6 @@ export async function GET(req: Request) {
   )
   const actions = await query<{ action: string; n: number }>("select action, count(*)::int n from public.audit_log where at > now() - interval '30 days' group by 1 order by 2 desc")
   const total = (await query<{ n: number; last: string | null }>("select count(*)::int n, max(at)::text last from public.audit_log"))[0]
-  return NextResponse.json({ rows, actions, total: total.n, last: total.last }, { headers: { "Cache-Control": "no-store" } })
+  const found = (await query<{ n: number }>("select count(*)::int n from public.audit_log where ($1 = '' or action = $1)", [action]))[0].n
+  return NextResponse.json({ rows, actions, total: total.n, found, last: total.last }, { headers: { "Cache-Control": "no-store" } })
 }

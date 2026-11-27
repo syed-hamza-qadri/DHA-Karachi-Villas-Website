@@ -137,7 +137,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 return (
                   <li key={n.href}>
                     <Link href={n.href} className={`group flex items-center gap-3 rounded-2xl px-2.5 py-2 text-sm transition ${active ? "bg-[#f0f3f6] font-semibold text-[#142b3a]" : "text-[#4c5f70] hover:bg-[#f6f8fa] hover:text-[#142b3a]"}`}>
-                      <span className="grid h-8 w-8 place-items-center rounded-xl transition group-hover:scale-110" style={{ background: n.tint, color: n.hue }}><n.icon size={16} strokeWidth={2.2} /></span>
+                      <span className="grid h-8 w-8 place-items-center rounded-xl transition group-hover:scale-110" style={active ? { background: "#fdecee", color: "#c83b4d" } : { background: "#e8eef3", color: "#274457" }}><n.icon size={16} strokeWidth={2.2} /></span>
                       <span className="flex-1">{n.label}</span>
                       {n.badge && unread > 0 ? <span className="rounded-full bg-[#c83b4d] px-2 py-0.5 text-[11px] font-bold text-white">{unread}</span> : null}
                     </Link>
@@ -199,7 +199,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               return (
                 <li key={n.href} className="flex-1">
                   <Link href={n.href} className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition ${active ? "text-[#142b3a]" : "text-[#8394a4]"}`}>
-                    <span className="grid h-8 w-12 place-items-center rounded-full transition" style={active ? { background: n.tint, color: n.hue } : undefined}><n.icon size={20} strokeWidth={active ? 2.4 : 2} /></span>
+                    <span className="grid h-8 w-12 place-items-center rounded-full transition" style={active ? { background: "#fdecee", color: "#c83b4d" } : undefined}><n.icon size={20} strokeWidth={active ? 2.4 : 2} /></span>
                     {n.label === "Properties" ? "Listings" : n.label}
                     {n.badge && unread > 0 ? <span className="absolute right-3 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#c83b4d] px-1 text-[10px] font-bold text-white">{unread}</span> : null}
                   </Link>

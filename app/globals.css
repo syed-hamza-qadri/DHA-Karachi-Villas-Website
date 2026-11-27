@@ -752,3 +752,6 @@ body { background: var(--catalog-surface); color: var(--catalog-ink); font-famil
   .adm-rise, .adm-fade, .adm-pop, .adm-sheet, .adm-draw, .adm-skeleton { animation: none !important; }
 }
 .dha-admin-shell > .flex:first-child h1, .dha-admin-shell .max-w-4xl > .mb-8 h1 { font-family: var(--font-sans), Arial, sans-serif; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+
+/* Smooth, cheap scrolling through long grids: off-screen cards skip layout and paint until they are near the viewport. */
+.catalog-property-card { content-visibility: auto; contain-intrinsic-size: auto 26rem; }

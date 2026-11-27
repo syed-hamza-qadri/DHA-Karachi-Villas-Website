@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowUpRight } from "lucide-react"
-import { PropertyCard } from "@/components/property-card"
+import { PaginatedProperties } from "@/components/property-grid"
 import { ancestorsOf, areaHref, areas, childrenOf, getArea } from "@/lib/locations"
 import { listPublicProperties } from "@/lib/properties"
 import { site, whatsappLink } from "@/lib/site"
@@ -45,7 +45,7 @@ export default async function AreaPage({ params }: { params: { slug: string } })
     <section className="catalog-section"><div className="catalog-shell">
       {kids.length ? <div className="catalog-chip-row" aria-label="Sub-areas"><span>Sub-areas</span>{kids.map((k) => <Link key={k.slug} className="catalog-chip" href={areaHref(k.slug)}>{k.name.replace(`${area.name} `, "").replace(/[()]/g, "")}</Link>)}</div> : null}
       <div className="catalog-results-title"><strong>{listings.length} listing{listings.length === 1 ? "" : "s"} in {area.name}</strong><span>Availability is confirmed by the team.</span></div>
-      {listings.length ? <div className="catalog-property-grid">{listings.map((p, i) => <PropertyCard property={p} index={i} priority={i < 3} key={p.id} />)}</div> : <div className="catalog-empty"><strong>No current listings in {area.name}.</strong><span>New properties are added regularly. Ask the team about off-market options.</span><Link href="/properties">Browse all properties <ArrowUpRight size={15} /></Link><a href={whatsappLink(`Hi, I am looking for a property in ${area.name}.`)} target="_blank" rel="noreferrer">WhatsApp the team <ArrowUpRight size={15} /></a></div>}
+      {listings.length ? <PaginatedProperties properties={listings} /> : <div className="catalog-empty"><strong>No current listings in {area.name}.</strong><span>New properties are added regularly. Ask the team about off-market options.</span><Link href="/properties">Browse all properties <ArrowUpRight size={15} /></Link><a href={whatsappLink(`Hi, I am looking for a property in ${area.name}.`)} target="_blank" rel="noreferrer">WhatsApp the team <ArrowUpRight size={15} /></a></div>}
     </div></section>
     <section className="catalog-section catalog-soft-section"><div className="catalog-shell catalog-cta catalog-cta-light"><div><p>LOOKING IN {area.name.toUpperCase()}?</p><h2>Tell us what you need.</h2></div><Link href="/contact">Talk to the team <ArrowUpRight size={17} /></Link></div></section>
   </main>

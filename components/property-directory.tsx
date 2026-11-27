@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import { Search } from "lucide-react"
-import { PropertyCard } from "@/components/property-card"
+import { PropertyGrid } from "@/components/property-grid"
+import { useUrlPage } from "@/lib/use-url-page"
 import { areaAndDescendants, areas, getArea } from "@/lib/locations"
 import type { Property } from "@/lib/property-types"
 
@@ -22,6 +23,8 @@ export function PropertyDirectory({ initialProperties }: { initialProperties: Pr
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("")
   const [area, setArea] = useState("")
+  const [page, setPage] = useUrlPage()
+  const deferredQuery = useDeferredValue(query)
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
@@ -34,13 +37,15 @@ export function PropertyDirectory({ initialProperties }: { initialProperties: Pr
 
   const filtered = useMemo(() => {
     const inArea = area ? new Set(areaAndDescendants(area)) : null
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return initialProperties.filter((item) => {
       if (status && item.status !== status) return false
       if (inArea && !(item.areaSlug && inArea.has(item.areaSlug))) return false
       return !q || `${item.title} ${item.location} ${item.type}`.toLowerCase().includes(q)
     })
-  }, [initialProperties, query, status, area])
+  }, [initialProperties, deferredQuery, status, area])
+  // Any filter change starts again from the first page.
+  const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1) }
 
   return (
     <div className="catalog-page">
@@ -57,18 +62,18 @@ export function PropertyDirectory({ initialProperties }: { initialProperties: Pr
           <div className="catalog-directory-filter">
             <label>
               <Search size={17} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search area or property" aria-label="Search properties" />
+              <input value={query} onChange={(event) => filter(setQuery)(event.target.value)} placeholder="Search area or property" aria-label="Search properties" />
             </label>
-            <select value={area} onChange={(event) => setArea(event.target.value)} aria-label="Area">
+            <select value={area} onChange={(event) => filter(setArea)(event.target.value)} aria-label="Area">
               <option value="">All areas</option>
               <AreaOptions />
             </select>
-            <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Buy or rent">
+            <select value={status} onChange={(event) => filter(setStatus)(event.target.value)} aria-label="Buy or rent">
               <option value="">Buy or rent</option>
               <option>For Sale</option>
               <option>For Rent</option>
             </select>
-            <button type="button" onClick={() => { setQuery(""); setStatus(""); setArea("") }}>Clear filters</button>
+            <button type="button" onClick={() => { setQuery(""); setStatus(""); setArea(""); setPage(1) }}>Clear filters</button>
           </div>
 
           <div className="catalog-results-title">
@@ -77,9 +82,7 @@ export function PropertyDirectory({ initialProperties }: { initialProperties: Pr
           </div>
 
           {filtered.length ? (
-            <div className="catalog-property-grid">
-              {filtered.map((property, index) => <PropertyCard property={property} index={index} priority={index < 3} key={property.id} />)}
-            </div>
+            <PropertyGrid properties={filtered} page={page} onPage={setPage} />
           ) : (
             <div className="catalog-empty">
               <Search size={22} />

@@ -15,16 +15,18 @@ export async function GET(req: Request) {
   const folder = sp.get("folder") || "inbox"
   const q = (sp.get("q") || "").trim().slice(0, 80)
   const limit = Math.min(100, Math.max(10, Number(sp.get("limit")) || 50))
+  const offset = Math.max(0, Number(sp.get("offset")) || 0)
   const where = folder === "sent" ? "direction = 'out'" : folder === "archived" ? "archived" : "direction = 'in' and not archived"
   const rows = await query(
     `select id, direction, from_addr, from_name, to_addrs, cc_addrs, subject, left(coalesce(body_text, ''), 160) preview, status, error, is_read, archived, sent_by, received_at
      from public.emails where ${where} and ($1 = '' or subject ilike '%' || $1 || '%' or from_addr ilike '%' || $1 || '%' or body_text ilike '%' || $1 || '%')
-     order by received_at desc limit $2`,
-    [q, limit],
+     order by received_at desc limit $2 offset $3`,
+    [q, limit, offset],
   )
+  const found = (await query<{ n: number }>(`select count(*)::int n from public.emails where ${where} and ($1 = '' or subject ilike '%' || $1 || '%' or from_addr ilike '%' || $1 || '%' or body_text ilike '%' || $1 || '%')`, [q]))[0].n
   const counts = (await query<Record<string, number>>(`select count(*) filter (where direction='in' and not archived and not is_read)::int unread,
       count(*) filter (where direction='in' and not archived)::int inbox, count(*) filter (where direction='out')::int sent, count(*) filter (where archived)::int archived from public.emails`))[0]
-  return NextResponse.json({ emails: rows, counts }, { headers: noStore })
+  return NextResponse.json({ emails: rows, counts, found, limit }, { headers: noStore })
 }
 
 const addr = z.string().trim().toLowerCase().email().max(200)

@@ -1,29 +1,33 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { Pagination } from "@/components/pagination"
 
 interface Row { id: number; at: string; actor: string; action: string; entity: string; entity_id: string | null; detail: Record<string, unknown> | null }
 const labels: Record<string, string> = { login: "Signed in", create: "Added listing", update: "Edited listing", delete: "Deleted listing", "upload-image": "Uploaded photo", "delete-image": "Deleted photo", "email-send": "Sent email", "user-add": "Added team member", "user-update": "Changed team access" }
+
+const SIZE = 25
 
 export default function ActivityPage() {
   const [rows, setRows] = useState<Row[]>([])
   const [actions, setActions] = useState<{ action: string; n: number }[]>([])
   const [meta, setMeta] = useState<{ total: number; last: string | null }>({ total: 0, last: null })
   const [action, setAction] = useState("")
-  const [limit, setLimit] = useState(50)
+  const [page, setPage] = useState(1)
+  const [found, setFound] = useState(0)
   const load = useCallback(async () => {
-    const r = await fetch(`/api/admin/activity?limit=${limit}&action=${encodeURIComponent(action)}`, { cache: "no-store" })
+    const r = await fetch(`/api/admin/activity?limit=${SIZE}&offset=${(page - 1) * SIZE}&action=${encodeURIComponent(action)}`, { cache: "no-store" })
     if (!r.ok) return
-    const d = await r.json(); setRows(d.rows); setActions(d.actions); setMeta({ total: d.total, last: d.last })
-  }, [action, limit])
+    const d = await r.json(); setRows(d.rows); setActions(d.actions); setMeta({ total: d.total, last: d.last }); setFound(d.found ?? d.rows.length)
+  }, [action, page])
   useEffect(() => { void load() }, [load])
 
   return (
     <div className="space-y-5">
       <div><h1 className="adm-h1">Activity log</h1><p className="text-sm text-[#667789]">A permanent record of who changed what. Logging is on: {meta.total} events recorded{meta.last ? `, the latest on ${new Date(meta.last).toLocaleString("en-PK")}` : ""}.</p></div>
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" onClick={() => setAction("")} className={`rounded-full px-3 py-1.5 text-sm ${action === "" ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>All</button>
-        {actions.map((a) => <button key={a.action} type="button" onClick={() => setAction(a.action)} className={`rounded-full px-3 py-1.5 text-sm ${action === a.action ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>{labels[a.action] ?? a.action} ({a.n})</button>)}
+        <button type="button" onClick={() => { setAction(""); setPage(1) }} className={`rounded-full px-3 py-1.5 text-sm ${action === "" ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>All</button>
+        {actions.map((a) => <button key={a.action} type="button" onClick={() => { setAction(a.action); setPage(1) }} className={`rounded-full px-3 py-1.5 text-sm ${action === a.action ? "bg-[#142b3a] text-white" : "border border-slate-200 bg-white text-[#667789]"}`}>{labels[a.action] ?? a.action} ({a.n})</button>)}
       </div>
       <div className="overflow-x-auto rounded-2xl border border-[#e3e9ee] bg-white shadow-sm">
         <table className="w-full text-left text-sm">
@@ -42,7 +46,7 @@ export default function ActivityPage() {
           </tbody>
         </table>
       </div>
-      {rows.length >= limit ? <button type="button" onClick={() => setLimit((l) => l + 50)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm">Show more</button> : null}
+      <Pagination page={page} pageCount={Math.max(1, Math.ceil(found / SIZE))} total={found} size={SIZE} label="events" onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }) }} />
     </div>
   )
 }

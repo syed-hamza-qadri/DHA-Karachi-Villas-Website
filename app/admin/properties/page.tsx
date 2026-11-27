@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { useState, useEffect } from "react"
+import { Pagination, paginate } from "@/components/pagination"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -71,10 +72,13 @@ interface EditFormData {
   availability: string
 }
 
+const ADMIN_PAGE_SIZE = 12
+
 export default function AdminListingsPage() {
   const { role: adminRole } = useAdmin()
   const [allProperties, setAllProperties] = useState<Property[]>([])
   const [filteredProperties, setFilteredProperties] = useState<Property[]>([])
+  const [page, setPage] = useState(1)
   const [filters, setFilters] = useState({
     search: "",
     category: "all-categories",
@@ -82,6 +86,7 @@ export default function AdminListingsPage() {
     status: "all-status",
   })
   const [properties, setProperties] = useState<Property[]>([])
+  const view = paginate(properties, page, ADMIN_PAGE_SIZE)
   const [loading, setLoading] = useState(true)
   const [editingProperty, setEditingProperty] = useState<Property | null>(null)
   const [editFormData, setEditFormData] = useState<EditFormData>({
@@ -553,6 +558,7 @@ export default function AdminListingsPage() {
     }
 
     setFilters(newFilters)
+    setPage(1)
 
     let filtered = allProperties
 
@@ -589,6 +595,7 @@ export default function AdminListingsPage() {
     })
     setProperties(allProperties)
     setFilteredProperties(allProperties)
+    setPage(1)
   }
 
   if (loading) {
@@ -724,8 +731,9 @@ export default function AdminListingsPage() {
           </CardContent>
         </Card>
       ) : (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {properties.map((property) => (
+          {view.slice.map((property) => (
             <Card key={property.id} className="dha-admin-listing-card border-0 bg-white rounded-2xl shadow-lg overflow-hidden">
               <div className="relative h-48">
                 <img
@@ -841,6 +849,8 @@ export default function AdminListingsPage() {
             </Card>
           ))}
         </div>
+        <Pagination page={view.page} pageCount={view.pageCount} total={view.total} size={ADMIN_PAGE_SIZE} label="properties" onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }) }} />
+        </>
       )}
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>

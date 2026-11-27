@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Archive, ArchiveRestore, CornerUpLeft, Inbox, Mail, MailOpen, PenSquare, RefreshCw, Search, Send, X } from "lucide-react"
 import { useAdmin } from "@/components/admin/shell"
+import { Pagination } from "@/components/pagination"
 import { emailTemplates, fillTemplate, getTemplate } from "@/lib/email-templates"
 import { getMailAccount, mailAccounts } from "@/lib/mail-accounts"
 
@@ -98,6 +99,8 @@ function Compose({ initial, onClose, onSent }: { initial: Draft; onClose: () => 
   )
 }
 
+const MAIL_PAGE = 25
+
 function EmailsInner() {
   const { refreshBadges } = useAdmin()
   const router = useRouter()
@@ -106,17 +109,19 @@ function EmailsInner() {
   const [rows, setRows] = useState<Row[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [q, setQ] = useState("")
+  const [page, setPage] = useState(1)
+  const [found, setFound] = useState(0)
   const [sel, setSel] = useState<Full | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [note, setNote] = useState("")
   const [compose, setCompose] = useState<Draft | null>(null)
 
-  const load = useCallback(async (f = folder, query = q) => {
-    const r = await fetch(`/api/admin/emails?folder=${f}&q=${encodeURIComponent(query)}`, { cache: "no-store" })
+  const load = useCallback(async (f = folder, query = q, p = page) => {
+    const r = await fetch(`/api/admin/emails?folder=${f}&q=${encodeURIComponent(query)}&limit=${MAIL_PAGE}&offset=${(p - 1) * MAIL_PAGE}`, { cache: "no-store" })
     if (!r.ok) return
     const d = await r.json()
-    setRows(d.emails); setCounts(d.counts); refreshBadges()
-  }, [folder, q, refreshBadges])
+    setRows(d.emails); setCounts(d.counts); setFound(d.found ?? d.emails.length); refreshBadges()
+  }, [folder, q, page, refreshBadges])
 
   const sync = useCallback(async (silent = false) => {
     setSyncing(true); if (!silent) setNote("")
@@ -129,7 +134,7 @@ function EmailsInner() {
   }, [load])
 
   useEffect(() => { void load().then(() => sync(true)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { void load(folder, q) }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(folder, q, 1) }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pre-filled composer from the enquiries page (?compose=1&to=...&name=...&property=...&enquiry=...)
   useEffect(() => {
@@ -170,9 +175,9 @@ function EmailsInner() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="rounded-2xl border border-[#e3e9ee] bg-white shadow-sm">
           <div className="flex gap-1 border-b border-slate-200 p-2">
-            {tabs.map(({ id, label, icon: Icon, n }) => <button key={id} type="button" onClick={() => { setFolder(id); setSel(null) }} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm ${folder === id ? "bg-[#142b3a] text-white" : "text-[#667789] hover:bg-slate-100"}`}><Icon size={15} />{label}{n ? <span className="rounded-full bg-[#c83b4d] px-1.5 text-[10px] font-bold text-white">{n}</span> : null}</button>)}
+            {tabs.map(({ id, label, icon: Icon, n }) => <button key={id} type="button" onClick={() => { setFolder(id); setSel(null); setPage(1) }} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm ${folder === id ? "bg-[#142b3a] text-white" : "text-[#667789] hover:bg-slate-100"}`}><Icon size={15} />{label}{n ? <span className="rounded-full bg-[#c83b4d] px-1.5 text-[10px] font-bold text-white">{n}</span> : null}</button>)}
           </div>
-          <form className="relative border-b border-slate-200 p-2" onSubmit={(e) => { e.preventDefault(); void load(folder, q) }}><Search size={15} className="absolute left-5 top-5 text-[#667789]" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail" aria-label="Search mail" className="h-10 w-full rounded-lg bg-[#f4f6f8] pl-9 pr-3 text-sm outline-none" /></form>
+          <form className="relative border-b border-slate-200 p-2" onSubmit={(e) => { e.preventDefault(); setPage(1); void load(folder, q, 1) }}><Search size={15} className="absolute left-5 top-5 text-[#667789]" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail" aria-label="Search mail" className="h-10 w-full rounded-lg bg-[#f4f6f8] pl-9 pr-3 text-sm outline-none" /></form>
           <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
             {rows.length === 0 ? <li className="p-8 text-center text-sm text-[#667789]">{folder === "inbox" ? "No messages yet. Mail sent to info@dhakv.com appears here." : "Nothing here."}</li> : null}
             {rows.map((r) => (
@@ -185,6 +190,7 @@ function EmailsInner() {
               </li>
             ))}
           </ul>
+          <Pagination compact page={page} pageCount={Math.max(1, Math.ceil(found / MAIL_PAGE))} total={found} size={MAIL_PAGE} label="messages" onChange={(p) => { setPage(p); setSel(null); void load(folder, q, p) }} />
         </div>
 
         <div className="min-h-[24rem] rounded-2xl border border-[#e3e9ee] bg-white p-5 shadow-sm">

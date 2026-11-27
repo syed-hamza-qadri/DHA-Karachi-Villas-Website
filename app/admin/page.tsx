@@ -59,11 +59,11 @@ export default function DashboardPage() {
   const slow = d.perf.filter((r) => (r.lcp_p75 ?? 0) > 2500).length
 
   const todo: { text: string; href: string; tone: string; tint: string; icon: Icon }[] = []
-  if (d.enquiries.new > 0) todo.push({ text: `${d.enquiries.new} new ${d.enquiries.new === 1 ? "enquiry" : "enquiries"} waiting`, href: "/admin/enquiries", tone: palette.green, tint: "#e5f3eb", icon: MessageSquare })
-  if (d.mail.unread > 0) todo.push({ text: `${d.mail.unread} unread ${d.mail.unread === 1 ? "email" : "emails"}`, href: "/admin/emails", tone: palette.amber, tint: "#fdf1dc", icon: Mail })
+  if (d.enquiries.new > 0) todo.push({ text: `${d.enquiries.new} new ${d.enquiries.new === 1 ? "enquiry" : "enquiries"} waiting`, href: "/admin/enquiries", tone: palette.coral, tint: "#fdecee", icon: MessageSquare })
+  if (d.mail.unread > 0) todo.push({ text: `${d.mail.unread} unread ${d.mail.unread === 1 ? "email" : "emails"}`, href: "/admin/emails", tone: palette.coral, tint: "#fdecee", icon: Mail })
   if (d.mail.failed > 0) todo.push({ text: `${d.mail.failed} ${d.mail.failed === 1 ? "email" : "emails"} could not be sent`, href: "/admin/emails", tone: palette.coral, tint: "#fdecee", icon: AlertTriangle })
-  if (pct >= 70) todo.push({ text: `Storage is ${pct.toFixed(0)}% full. Delete old or sold listings`, href: "/admin/properties", tone: pct >= 90 ? palette.coral : palette.amber, tint: pct >= 90 ? "#fdecee" : "#fdf1dc", icon: AlertTriangle })
-  if (slow > 0) todo.push({ text: `${slow} ${slow === 1 ? "page is" : "pages are"} loading slowly`, href: "/admin/performance", tone: palette.amber, tint: "#fdf1dc", icon: Gauge })
+  if (pct >= 70) todo.push({ text: `Storage is ${pct.toFixed(0)}% full. Delete old or sold listings`, href: "/admin/properties", tone: palette.coral, tint: "#fdecee", icon: AlertTriangle })
+  if (slow > 0) todo.push({ text: `${slow} ${slow === 1 ? "page is" : "pages are"} loading slowly`, href: "/admin/performance", tone: palette.coral, tint: "#fdecee", icon: Gauge })
 
   const donut = split === "status"
     ? { value: p.total, label: "properties", slices: [
@@ -107,10 +107,10 @@ export default function DashboardPage() {
 
       {/* Numbers */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Properties" value={p.total} hint={`${p.for_sale} for sale · ${p.for_rent} for rent`} icon={Building2} tone="navy" href="/admin/properties" spark={d.growth.map((g) => g.value)} />
-        <Stat label="Photos" value={p.images} hint={`about ${p.total ? Math.round(p.images / p.total) : 0} per listing`} icon={ImageIcon} tone="coral" />
-        <Stat label="Videos" value={p.videos} hint={p.videos ? "on listings" : "none added yet"} icon={Film} tone="amber" />
-        <Stat label="Enquiries this week" value={d.enquiries.last7} hint={`${d.enquiries.total} in total`} icon={MessageSquare} tone="green" href="/admin/enquiries" spark={d.enquiriesDaily.map((e) => e.n)} />
+        <Stat label="Properties" value={p.total} hint={`${p.for_sale} for sale · ${p.for_rent} for rent`} icon={Building2} tone="coral" href="/admin/properties" spark={d.growth.map((g) => g.value)} />
+        <Stat label="Photos" value={p.images} hint={`about ${p.total ? Math.round(p.images / p.total) : 0} per listing`} icon={ImageIcon} tone="navy" />
+        <Stat label="Videos" value={p.videos} hint={p.videos ? "on listings" : "none added yet"} icon={Film} tone="coral" />
+        <Stat label="Enquiries this week" value={d.enquiries.last7} hint={`${d.enquiries.total} in total`} icon={MessageSquare} tone="navy" href="/admin/enquiries" spark={d.enquiriesDaily.map((e) => e.n)} />
       </div>
 
       {/* Charts */}
