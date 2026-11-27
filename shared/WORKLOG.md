@@ -97,3 +97,7 @@ What changed: see claude-deliverables/CHANGELOG.md (dashboard entry).
 Verification: tsc 0, build 0, 33/33 API checks, inbound mail loop, screenshots on desktop and phone, preview route checks. QA_REPORT.md.
 Challenge / concern: sender domain assumed dhakv.com (D-43); webhook not configured yet (R8); real owner sign-in on preview not yet done (R23).
 Next person should: review the branch diff; run the owner test list in STATUS.md; do not merge to main without the owner's go-ahead.
+
+## 2026-11-27 Claude: admin UI redesign
+
+Task: Make the admin simpler, lighter and more interactive (owner request). Files: components/admin/*, app/admin/page.tsx, app/globals.css. Commit a477ea1. Verification: screenshots on desktop and phone, tsc, build, preview bundle check. Next person should: review the branch diff and try Ctrl K, the tabs on the dashboard charts and the phone bottom bar. Concern: tables on Team access and Activity log still scroll sideways on phones.

@@ -173,3 +173,17 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Layout | Admin pages no longer show the public header/footer (SiteChrome); admin has its own sidebar |
 | Polish after visual review | Sidebar email truncates and role chip sits on its own line; "All pages" link no longer wraps; extra top padding on property screens removed; admin listing images lazy-loaded |
 | Test result | tsc exit 0; production build exit 0; dashboard/team/mail/webhook/metrics/activity checks 33/33; inbound mail loop verified; all test rows removed from Neon |
+
+## 2026-11-27: Admin UI redesign (lighter, simpler, interactive)
+
+| Field | Detail |
+| --- | --- |
+| Commit | a477ea1 on backend-neon-r2 (pushed; main and production untouched) |
+| Why | Owner found the admin looked old, traditional and messy and asked for a simpler, more interactive design |
+| Shell | Light sidebar with coloured page icons grouped Overview / Manage / Settings; quick search and page jump (Ctrl K); bell with unread count; avatar card; phone gets an app-style bottom bar with a More sheet |
+| Dashboard | Greeting hero with quick actions, "needs attention" list (new enquiries, unread or failed mail, storage over 70%, slow pages), four KPI cards (count-up, sparklines), tabbed trend chart (listings / enquiries) with hover or touch tooltip, tabbed breakdown donut (status / sale-rent / type), top areas, recent activity or enquiries, health check |
+| Other pages | Same headings and card style; healthy storage bar removed from listing screens (shown on dashboard, appears on listing screens only at 70% and above) |
+| Motion | CSS animations and shimmer skeleton; all disabled by prefers-reduced-motion |
+| Fix | Emails list overflowed on phones with long subjects (grid column minmax(0,1fr)) |
+| Files | components/admin/{shell,charts,storage-meter}.tsx, app/admin/page.tsx, app/admin/emails/page.tsx, app/globals.css (admin block), headings in app/admin/*/page.tsx |
+| Test result | tsc exit 0; production build exit 0; Edge screenshots at 1280 px and 390 px for all admin pages, no horizontal overflow; preview serves the new bundle (route checks 200, API without login 401) |
