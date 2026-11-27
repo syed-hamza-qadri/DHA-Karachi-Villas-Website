@@ -27,7 +27,7 @@ export async function sendContactEmail(formData: ContactFormData): Promise<{ suc
   const d = parsed.data
   if (d.website) return { success: true } // honeypot filled: pretend success, store nothing
 
-  const h = headers()
+  const h = await headers()
   const ip = clientIp(h)
   if (hasDb()) {
     const allowed = (await rateLimit("enquiry-ip", ip, 6, 3600).catch(() => true)) && (await rateLimit("enquiry-email", d.email.toLowerCase(), 4, 3600).catch(() => true))

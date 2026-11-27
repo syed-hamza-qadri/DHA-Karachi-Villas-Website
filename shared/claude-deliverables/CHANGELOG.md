@@ -226,3 +226,14 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Research result | Cloudflare documents r2.dev as development only (rate limited) and the Worker cache as inactive on workers.dev, so the production-grade path is a custom domain on Cloudflare; a Worker on workers.dev was therefore NOT built |
 | Runbook | shared/claude-deliverables/MEDIA_CDN_RUNBOOK.md (measured timings, current DNS facts, 8 steps, rollback, the one risk: DNS records for email) |
 | Test result | tsc 0; production build 0 |
+
+## 2026-11-27: Final hardening round before production (framework upgrade and full re-test)
+
+| Field | Detail |
+| --- | --- |
+| Framework | Next.js 14.2.35 to 15.5.29 and React 18 to 19. Reason: the dependency audit listed 3 critical and 9 high advisories for Next 14 (denial of service in server components and actions, request forgery, remote code execution in the image optimiser and on Windows hosts). After the upgrade the audit shows 0 critical. Route params, cookies() and headers() were moved to the new asynchronous form |
+| zod | 3.24 to 4.6.7 (patched memory-exhaustion advisory). Validation messages changed slightly (for example "Invalid email address") |
+| Bug fixed | One listing has the legacy id "ID # KI6552"; its page returned 404 (the id arrives percent-encoded). Property lookup now tolerates encoded ids; the page returns 200 |
+| Bug fixed | Nine pages had no canonical link (contact, privacy, faq, guides, property-management and the four guide articles). A default canonical for each page's own address is now set in the root layout |
+| Security fix | JSON-LD blocks now escape the less-than sign so text such as a closing script tag in a listing cannot break out of the script block (lib/json-ld.ts) |
+| Cleanup | Test rows removed. This also removed about 100 page-speed samples (mostly from testing, some real visitors since the owner promoted the site); the page fills again from visitors |

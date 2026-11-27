@@ -136,3 +136,21 @@ Cleanup: all test admin users, sessions, codes, audit rows, speed samples and te
 | Gallery switch time | 400 ms right after load, 6 to 8 ms (five switches) after warm-up; arrow key works: PASS |
 | Mail panel | Fills desktop height, no sideways scroll on desktop or phone: PASS |
 | Not tested | Real OTP email delivery to an allowed address from the preview (owner test); CDN timings on Vercel after go-live (use the warm script) |
+
+## Final cross-check (2026-11-27, Next 15.5.29, React 19, zod 4; production build served locally against the live Neon and R2)
+
+| Suite | Result |
+| --- | --- |
+| Type check | tsc exit 0 |
+| Production build | exit 0 |
+| Admin end to end (login, roles, create, upload, edit, delete, R2 clean-up, audit) | 36/36 |
+| Dashboard, team, mail, webhook, speed beacon, activity | 32/32 (an earlier 31/32 was real visitor samples mixed into the test sample, not a code fault) |
+| Contact form (valid, honeypot, invalid, injection stored inert, rate limit) | pass |
+| Admin interface in a real browser (React 19, Radix dialogs): tabs, Ctrl K, compose, pager, edit dialog, add form, no console errors | 11/11 |
+| Public pagination, URL, back button, filters, area pages, phone | 14/14 |
+| Gallery switching | 6 to 9 ms after load; arrow keys work |
+| Sitemap crawl: 98 URLs | all 200, title and canonical present, 176 JSON-LD blocks valid, robots and 404 correct, 0 problems |
+| Phone layout: 31 public and admin pages at 390 px | no horizontal overflow |
+| Failed requests or script errors on 12 pages, desktop and phone | none after the legacy-id fix |
+| Secret scan of tracked files and branch diff | clean; only .env.example is tracked |
+| Dependency audit | 0 critical (was 3); see R6 and D-53 |

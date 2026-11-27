@@ -7,7 +7,8 @@ export const runtime = "edge"
 // or migrated once), so responses are cached for a year at the CDN and in browsers.
 const ALLOWED = /^(variants|uploads|originals|videos|posters)\/[A-Za-z0-9._\-/]+$/
 
-export async function GET(req: Request, { params }: { params: { key: string[] } }) {
+export async function GET(req: Request, { params: paramsPromise }: { params: Promise<{ key: string[] }> }) {
+  const params = await paramsPromise
   const key = params.key.join("/")
   if (!ALLOWED.test(key) || key.includes("..") || !r2Configured()) return new Response("Not found", { status: 404 })
 

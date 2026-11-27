@@ -8,12 +8,14 @@ export function generateStaticParams() {
   return guides.map((guide) => ({ slug: guide.slug }))
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise
   const guide = getGuide(params.slug)
   return guide ? { title: guide.title, description: guide.description } : { title: "Guide not found" }
 }
 
-export default function GuideArticlePage({ params }: { params: { slug: string } }) {
+export default async function GuideArticlePage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise
   const guide = getGuide(params.slug)
   if (!guide) notFound()
 

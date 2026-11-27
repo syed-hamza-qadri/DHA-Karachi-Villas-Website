@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { jsonLd } from "@/lib/json-ld"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowUpRight } from "lucide-react"
@@ -17,7 +18,8 @@ export function generateStaticParams() {
   return areas.filter((a) => !hasDedicatedPage(a.slug)).map((a) => ({ slug: a.slug }))
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise
   const area = getArea(params.slug)
   if (!area || hasDedicatedPage(area.slug)) return { title: "Area not found", robots: { index: false } }
   const listings = await listPublicProperties({ areaSlug: area.slug }).catch(() => [])
@@ -26,7 +28,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return { title, description, alternates: { canonical: `/areas/${area.slug}` }, robots: { index: listings.length > 0, follow: true }, openGraph: { title, description, url: `/areas/${area.slug}` } }
 }
 
-export default async function AreaPage({ params }: { params: { slug: string } }) {
+export default async function AreaPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise
   const area = getArea(params.slug)
   if (!area || hasDedicatedPage(area.slug)) notFound()
   const listings = await listPublicProperties({ areaSlug: area.slug, slim: true }).catch(() => [])
@@ -36,7 +39,7 @@ export default async function AreaPage({ params }: { params: { slug: string } })
   const schema = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })) }
 
   return <main className="catalog-page">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <section className="catalog-page-hero"><div className="catalog-shell">
       <p>{[...parents, area].map((a) => a.name.toUpperCase()).join(" / ")}</p>
       <h1>{area.name} <em>Properties.</em></h1>

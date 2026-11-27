@@ -7,7 +7,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 const schema = z.object({ status: z.enum(["new", "contacted", "closed", "spam"]).optional(), notes: z.string().max(4000).optional() })
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const auth = await authorize(req)
   if ("response" in auth) return auth.response
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 })

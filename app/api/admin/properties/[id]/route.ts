@@ -9,7 +9,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 const noStore = { "Cache-Control": "no-store" }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const auth = await authorize(req)
   if ("response" in auth) return auth.response
   const parsed = propertySchema.safeParse(await req.json().catch(() => null))
@@ -23,7 +24,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 }
 
 // Deleting a listing is owner-only and also frees its images in R2 (unless another listing still uses them).
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const auth = await authorize(req, { owner: true })
   if ("response" in auth) return auth.response
   if (!(await adminGetRaw(params.id))) return NextResponse.json({ error: "Property not found" }, { status: 404, headers: noStore })

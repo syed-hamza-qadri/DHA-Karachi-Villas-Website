@@ -58,7 +58,7 @@ export async function verifyLoginCode(emailRaw: string, code: string, ip: string
 }
 
 export async function getAdminSession(): Promise<AdminSession | null> {
-  const token = cookies().get(SESSION_COOKIE)?.value
+  const token = (await cookies()).get(SESSION_COOKIE)?.value
   if (!token) return null
   const rows = await query<{ email: string; role: AdminRole }>(
     `select s.email, u.role from public.admin_sessions s join public.admin_users u on u.email = s.email and u.active
@@ -69,7 +69,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
 }
 
 export async function destroySession(): Promise<void> {
-  const token = cookies().get(SESSION_COOKIE)?.value
+  const token = (await cookies()).get(SESSION_COOKIE)?.value
   if (token) await query("update public.admin_sessions set revoked = true where token_hash = $1", [sha256(token)])
 }
 

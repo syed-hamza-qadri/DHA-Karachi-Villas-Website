@@ -1,9 +1,9 @@
 # STATUS
 
-Last updated: 2026-11-27 (dashboard phase)
+Last updated: 2026-11-27 (final hardening round)
 Owner: Claude. Reviewer: Codex. Companion files: CHANGELOG, BACKUP_MANIFEST, MIGRATION_REPORT, QA_REPORT, OPEN_ISSUES, DECISION_LOG, QUESTIONS_FOR_CODEX.
 
-**State: backend complete and verified locally AND on a Vercel PREVIEW (branch backend-neon-r2). Production (www.dhakv.com) still runs the old code. Finalization is NOT claimed until the owner signs in to the admin on the preview, the branch is merged and watched.**
+**State: the owner promoted the new build to production (www.dhakv.com) on 2026-11-27 and checked admin sign-in. Final hardening round done: framework upgraded, all suites green (QA_REPORT final cross-check). Open: R27 (delta check) and R25 (media CDN, owner steps in MEDIA_CDN_RUNBOOK.md).**
 
 ## Completed (with evidence)
 

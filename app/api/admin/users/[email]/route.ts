@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic"
 const noStore = { "Cache-Control": "no-store" }
 const schema = z.object({ role: z.enum(["owner", "editor"]).optional(), active: z.boolean().optional() })
 
-export async function PATCH(req: Request, { params }: { params: { email: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ email: string }> }) {
+  const params = await paramsPromise
   const auth = await authorize(req, { owner: true })
   if ("response" in auth) return auth.response
   const email = normalizeEmail(decodeURIComponent(params.email))

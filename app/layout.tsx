@@ -1,4 +1,5 @@
 import type React from "react"
+import { jsonLd } from "@/lib/json-ld"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
@@ -12,6 +13,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swa
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.dhakv.com"),
+  // Every page without its own canonical gets one for its own address (pages that set one keep theirs).
+  alternates: { canonical: "./" },
   title: {
     default: "DHA Karachi Properties | DHA Karachi Villas",
     template: "%s | DHA Karachi Villas",
@@ -90,7 +93,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.variable}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(businessSchema) }} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <SiteChrome>{children}</SiteChrome>
           <PerfBeacon />

@@ -68,7 +68,10 @@ export async function listPublicProperties(opts: { limit?: number; areaSlug?: st
 /** Detail page: everything except hidden drafts (sold/rented stay reachable with a notice). */
 export async function getPublicProperty(id: string): Promise<Property | null> {
   if (!hasDb() || !id) return null
-  const rows = await query("select * from public.properties where id = $1 and availability <> 'hidden' limit 1", [id])
+  // Legacy ids can contain spaces or # (for example "ID # KI6552"); depending on how the URL arrives the id may still be percent-encoded.
+  let decoded = id
+  try { decoded = decodeURIComponent(id) } catch { /* keep as is */ }
+  const rows = await query("select * from public.properties where id = any($1::text[]) and availability <> 'hidden' limit 1", [[...new Set([id, decoded])]])
   return rows[0] ? mapPropertyRecord(rows[0]) : null
 }
 

@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic"
 const noStore = { "Cache-Control": "no-store" }
 const isId = (s: string) => /^[0-9a-f-]{36}$/i.test(s)
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const auth = await authorize(req)
   if ("response" in auth) return auth.response
   if (!isId(params.id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 })
@@ -20,7 +21,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
 const patch = z.object({ is_read: z.boolean().optional(), archived: z.boolean().optional() })
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const auth = await authorize(req)
   if ("response" in auth) return auth.response
   if (!isId(params.id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 })

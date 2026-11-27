@@ -113,3 +113,7 @@ Task: owner asked for allow-list-only login with a clear message, instant galler
 ## 2026-11-27 Claude: media CDN follow-up
 
 Task: owner asked to implement the best large-scale approach for image speed. Done: auto-warm after upload, CSP follows the media host, runbook. Not done: the Cloudflare custom domain (needs the owner to move DNS; see MEDIA_CDN_RUNBOOK.md). Next person should: check that the runbook step 2 (DNS record comparison) is followed before anyone changes name servers.
+
+## 2026-11-27 Claude: final hardening and release
+
+Task: owner promoted the build to production and asked for a full re-check with no remaining bugs, then a release. Done: audit-driven upgrade to Next 15.5 and React 19, zod 4, legacy-id 404 fixed, canonical links added, JSON-LD escaping, all suites re-run (QA_REPORT). Open: R27 and R25. Next person should: confirm R27 with the owner, run scripts/warm-media-cache.mjs after each deploy, and read D-51 to D-53.

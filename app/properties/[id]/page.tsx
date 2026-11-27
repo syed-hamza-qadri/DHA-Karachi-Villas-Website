@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { jsonLd } from "@/lib/json-ld"
 import { notFound } from "next/navigation"
 import { PropertyDetail } from "@/components/property-detail"
 import { ancestorsOf, areaHref, getArea } from "@/lib/locations"
@@ -17,7 +18,8 @@ const clean = (text: string, max: number) => {
   return t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, "")}…`
 }
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await paramsPromise
   const property = await getPublicProperty(params.id).catch(() => null)
   if (!property) return { title: "Property not found", robots: { index: false, follow: false } }
   const purpose = property.status === "For Rent" ? "for rent" : "for sale"
@@ -39,7 +41,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   }
 }
 
-export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
+export default async function PropertyDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise
   const property = await getPublicProperty(params.id).catch(() => null)
   if (!property) notFound()
 
@@ -75,7 +78,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
   ]
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <PropertyDetail property={property} />
   </>
 }
