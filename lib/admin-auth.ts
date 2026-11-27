@@ -16,17 +16,21 @@ export interface AdminSession { email: string; role: AdminRole }
 
 export const normalizeEmail = (e: string) => e.trim().toLowerCase()
 
-export async function requestLoginCode(emailRaw: string, ip: string): Promise<void> {
+export type CodeRequestResult = "sent" | "denied" | "limited" | "failed"
+
+// Only emails the owner has added get a code. Every lookup is rate limited per IP so the allow-list cannot be guessed in bulk.
+export async function requestLoginCode(emailRaw: string, ip: string): Promise<CodeRequestResult> {
   const email = normalizeEmail(emailRaw)
-  // Same generic answer to the caller either way; limits stop abuse and email flooding.
-  if (!(await rateLimit("otp-ip", ip, 10, 3600)) || !(await rateLimit("otp-email", email, 5, 3600))) return
+  if (!(await rateLimit("otp-ip", ip, 10, 3600))) return "limited"
   const users = await query("select role from public.admin_users where email = $1 and active", [email])
-  if (!users.length) return
+  if (!users.length) return "denied"
+  if (!(await rateLimit("otp-email", email, 5, 3600))) return "limited"
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0")
   await query("update public.admin_login_codes set used = true where email = $1 and not used", [email])
   await query("insert into public.admin_login_codes (email, code_hash, expires_at) values ($1, $2, now() + interval '10 minutes')", [email, sha256(`${email}:${code}`)])
   const sent = await sendEmail({ to: email, ...otpEmail(code) })
   if (!sent.ok && process.env.NODE_ENV !== "production") console.log(`[dev only] admin code for ${email}: ${code}`)
+  return sent.ok ? "sent" : "failed"
 }
 
 export async function verifyLoginCode(emailRaw: string, code: string, ip: string, userAgent: string | null): Promise<{ token: string; session: AdminSession } | null> {
@@ -84,6 +88,8 @@ export async function authorize(req: Request, opts: { owner?: boolean } = {}): P
   const session = await getAdminSession()
   if (!session) return { response: json(401, "Sign in required") }
   if (opts.owner && session.role !== "owner") return { response: json(403, "Owner access required") }
+  // A stolen session cannot mass-delete or mass-edit: writes are capped per person per hour.
+  if (req.method !== "GET" && req.method !== "HEAD" && !(await rateLimit("admin-write", session.email, 400, 3600).catch(() => true))) return { response: json(429, "Too many changes in a short time. Please wait a few minutes.") }
   return { session }
 }
 

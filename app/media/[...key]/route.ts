@@ -1,6 +1,7 @@
 import { r2Configured, r2Get } from "@/lib/r2"
 
-export const runtime = "nodejs"
+// Edge runtime: starts instantly and runs close to the visitor; the CDN keeps each image for a year after the first request.
+export const runtime = "edge"
 
 // Public, read-only gateway to the private R2 bucket. Every object is immutable (content-addressed
 // or migrated once), so responses are cached for a year at the CDN and in browsers.

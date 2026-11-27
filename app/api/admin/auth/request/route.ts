@@ -14,7 +14,10 @@ export async function POST(req: Request) {
   if (!hasDb()) return NextResponse.json({ error: "Admin is not configured" }, { status: 503 })
   const parsed = body.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Enter a valid email address" }, { status: 400 })
-  await requestLoginCode(parsed.data.email, clientIp(req.headers)).catch(() => {})
-  // Same answer whether or not the address is allowed (no account enumeration).
-  return NextResponse.json({ ok: true, message: "If this address is allowed, a 6-digit code has been sent." }, { headers: { "Cache-Control": "no-store" } })
+  const result = await requestLoginCode(parsed.data.email, clientIp(req.headers)).catch(() => "failed" as const)
+  const noStore = { "Cache-Control": "no-store" }
+  if (result === "denied") return NextResponse.json({ error: "This email does not have admin access. Ask the owner to add you." }, { status: 403, headers: noStore })
+  if (result === "limited") return NextResponse.json({ error: "Too many attempts. Please wait a while and try again." }, { status: 429, headers: { ...noStore, "Retry-After": "3600" } })
+  if (result === "failed") return NextResponse.json({ error: "The code could not be sent. Please try again in a minute." }, { status: 502, headers: noStore })
+  return NextResponse.json({ ok: true, message: "A 6-digit code has been sent to your email." }, { headers: noStore })
 }

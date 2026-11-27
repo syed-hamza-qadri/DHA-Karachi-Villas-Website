@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -14,6 +14,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: (role: "owner" | "editor"
   const [step, setStep] = useState<"email" | "code">("email")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
+  useEffect(() => { try { const saved = localStorage.getItem("dhakv-admin-email"); if (saved) setEmail(saved) } catch {} }, [])
   const [error, setError] = useState("")
 
   async function post(url: string, body: unknown) {
@@ -27,6 +28,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: (role: "owner" | "editor"
     const { ok, data } = await post("/api/admin/auth/request", { email })
     setBusy(false)
     if (!ok) return setError(data.error || "Could not send a code. Please try again.")
+    try { localStorage.setItem("dhakv-admin-email", email.trim().toLowerCase()) } catch {}
     setMessage(data.message || "Check your email for the 6-digit code.")
     setStep("code")
   }

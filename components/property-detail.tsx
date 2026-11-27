@@ -1,14 +1,27 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Bath, BedDouble, Building2, CheckCircle2, ChevronLeft, ChevronRight, Facebook, Instagram, MapPin, Maximize2, MessageCircle, Phone, ShieldCheck } from "lucide-react"
 import { MediaImage } from "@/components/media-image"
-import { MEDIA_BASE, PLACEHOLDER_IMAGE } from "@/lib/media"
+import { MEDIA_BASE, PLACEHOLDER_IMAGE, responsiveImage } from "@/lib/media"
 import { availabilityLabels, formatPrice, type Property } from "@/lib/property-types"
 import { site, whatsappLink } from "@/lib/site"
 
 // The property is fetched on the server (crawlable, fast). This component only handles the gallery interaction.
+const GALLERY_SIZES = "(max-width: 1100px) 100vw, 760px"
+
+// Fetches and decodes a photo the same way the gallery will display it, so switching to it is instant.
+function warm(url: string, keep: HTMLImageElement[]) {
+  const r = responsiveImage(url, GALLERY_SIZES)
+  const img = new Image()
+  if (r.srcSet) { img.sizes = r.sizes ?? ""; img.srcset = r.srcSet }
+  img.decoding = "async"
+  img.src = r.src
+  keep.push(img) // keep a reference so the decoded bitmap is not discarded
+  return img.decode ? img.decode().catch(() => {}) : Promise.resolve()
+}
+
 export function PropertyDetail({ property }: { property: Property }) {
   const [selectedImage, setSelectedImage] = useState(0)
   const [playVideo, setPlayVideo] = useState(false)
@@ -18,6 +31,23 @@ export function PropertyDetail({ property }: { property: Property }) {
     [property],
   )
   const image = images[selectedImage] || PLACEHOLDER_IMAGE
+  const warmed = useRef<HTMLImageElement[]>([])
+  const touchX = useRef<number | null>(null)
+
+  // After the first photo is on screen, quietly load the rest (neighbours first, two at a time). Skipped on Data Saver.
+  useEffect(() => {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    if (images.length < 2 || saveData) return
+    let stop = false
+    const order = images.map((_, i) => i).filter((i) => i !== 0).sort((a, b) => Math.min(a, images.length - a) - Math.min(b, images.length - b))
+    const run = async () => {
+      const queue = [...order]
+      const worker = async () => { while (!stop && queue.length) { const i = queue.shift()!; await warm(images[i], warmed.current) } }
+      await Promise.all([worker(), worker()])
+    }
+    const t = window.setTimeout(() => { void run() }, 400)
+    return () => { stop = true; window.clearTimeout(t) }
+  }, [images])
   const area = property.area || property.buildingSize
   const whatsappUrl = whatsappLink(`Hi, I am interested in ${property.title} (Property ID: ${property.id}). Please share more details.`)
   const previousImage = () => setSelectedImage((current) => (current - 1 + images.length) % images.length)
@@ -33,8 +63,11 @@ export function PropertyDetail({ property }: { property: Property }) {
           <h1>{property.title}</h1>
           {unavailable ? <p className="catalog-detail-note"><ShieldCheck size={18} />This property is no longer available. Please browse similar listings or contact the team.</p> : null}
 
-          <div className="catalog-detail-gallery">
-            <MediaImage src={image} alt={`${property.title}, ${property.location}`} className="catalog-detail-image" sizes="(max-width: 1100px) 100vw, 760px" priority width={1600} height={1100} />
+          <div className="catalog-detail-gallery" tabIndex={0} aria-label="Photo gallery. Use the left and right arrow keys to change photo."
+            onKeyDown={(e) => { if (images.length > 1 && e.key === "ArrowLeft") { e.preventDefault(); previousImage() } else if (images.length > 1 && e.key === "ArrowRight") { e.preventDefault(); nextImage() } }}
+            onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+            onTouchEnd={(e) => { const x0 = touchX.current; touchX.current = null; if (x0 == null || images.length < 2) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) { if (dx < 0) nextImage(); else previousImage() } }}>
+            <MediaImage src={image} alt={`${property.title}, ${property.location}`} className="catalog-detail-image" sizes={GALLERY_SIZES} priority width={1600} height={1100} />
             {images.length > 1 ? <>
               <button type="button" className="catalog-gallery-arrow is-left" onClick={previousImage} aria-label="Previous property image"><ChevronLeft size={21} /></button>
               <button type="button" className="catalog-gallery-arrow is-right" onClick={nextImage} aria-label="Next property image"><ChevronRight size={21} /></button>

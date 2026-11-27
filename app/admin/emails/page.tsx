@@ -172,13 +172,13 @@ function EmailsInner() {
       </div>
       {note ? <p className="text-sm text-[#2f7d4f]" role="status">{note}</p> : null}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <div className="rounded-2xl border border-[#e3e9ee] bg-white shadow-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100vh-14rem)] lg:min-h-[28rem] lg:grid-cols-[24rem_minmax(0,1fr)]">
+        <div className="flex min-h-0 flex-col rounded-3xl border border-[#e8edf1] bg-white shadow-sm">
           <div className="flex gap-1 border-b border-slate-200 p-2">
             {tabs.map(({ id, label, icon: Icon, n }) => <button key={id} type="button" onClick={() => { setFolder(id); setSel(null); setPage(1) }} className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm ${folder === id ? "bg-[#142b3a] text-white" : "text-[#667789] hover:bg-slate-100"}`}><Icon size={15} />{label}{n ? <span className="rounded-full bg-[#c83b4d] px-1.5 text-[10px] font-bold text-white">{n}</span> : null}</button>)}
           </div>
           <form className="relative border-b border-slate-200 p-2" onSubmit={(e) => { e.preventDefault(); setPage(1); void load(folder, q, 1) }}><Search size={15} className="absolute left-5 top-5 text-[#667789]" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail" aria-label="Search mail" className="h-10 w-full rounded-lg bg-[#f4f6f8] pl-9 pr-3 text-sm outline-none" /></form>
-          <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
+          <ul className="max-h-[60vh] min-h-0 divide-y divide-slate-100 overflow-y-auto lg:max-h-none lg:flex-1">
             {rows.length === 0 ? <li className="p-8 text-center text-sm text-[#667789]">{folder === "inbox" ? "No messages yet. Mail sent to info@dhakv.com appears here." : "Nothing here."}</li> : null}
             {rows.map((r) => (
               <li key={r.id}>
@@ -193,7 +193,7 @@ function EmailsInner() {
           <Pagination compact page={page} pageCount={Math.max(1, Math.ceil(found / MAIL_PAGE))} total={found} size={MAIL_PAGE} label="messages" onChange={(p) => { setPage(p); setSel(null); void load(folder, q, p) }} />
         </div>
 
-        <div className="min-h-[24rem] rounded-2xl border border-[#e3e9ee] bg-white p-5 shadow-sm">
+        <div className="min-h-[24rem] min-w-0 overflow-y-auto rounded-3xl border border-[#e8edf1] bg-white p-5 shadow-sm lg:min-h-0">
           {!sel ? <div className="flex h-full min-h-[20rem] flex-col items-center justify-center text-center text-[#667789]"><Mail size={34} /><p className="mt-2 text-sm">Select a message to read it.</p></div> : (
             <article>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -208,7 +208,7 @@ function EmailsInner() {
               </div>
               <hr className="my-4" />
               {sel.direction === "in" && sel.body_html
-                ? <iframe title="Message" sandbox="" srcDoc={sel.body_html} className="h-[26rem] w-full rounded-lg border border-slate-200 bg-white" />
+                ? <iframe title="Message" sandbox="" srcDoc={sel.body_html} className="h-[26rem] w-full rounded-lg border border-slate-200 bg-white lg:h-[calc(100vh-24rem)]" />
                 : <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed">{sel.body_text || "(empty message)"}</pre>}
             </article>
           )}

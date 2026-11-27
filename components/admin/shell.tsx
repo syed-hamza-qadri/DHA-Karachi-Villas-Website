@@ -188,7 +188,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <Bell size={20} />{unread > 0 ? <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#c83b4d] px-1 text-[10px] font-bold text-white">{unread}</span> : null}
             </Link>
           </header>
-          <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10"><div key={pathname} className="adm-rise">{children}</div></main>
+          <main className="mx-auto max-w-[1700px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10"><div key={pathname} className="adm-rise">{children}</div></main>
         </div>
 
         {/* Phone: app-style bottom bar */}
