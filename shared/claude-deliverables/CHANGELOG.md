@@ -187,3 +187,17 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Fix | Emails list overflowed on phones with long subjects (grid column minmax(0,1fr)) |
 | Files | components/admin/{shell,charts,storage-meter}.tsx, app/admin/page.tsx, app/admin/emails/page.tsx, app/globals.css (admin block), headings in app/admin/*/page.tsx |
 | Test result | tsc exit 0; production build exit 0; Edge screenshots at 1280 px and 390 px for all admin pages, no horizontal overflow; preview serves the new bundle (route checks 200, API without login 401) |
+
+## 2026-11-27: Pagination across the site, brand-coloured admin icons
+
+| Field | Detail |
+| --- | --- |
+| Commit | 5c5fea2 on backend-neon-r2 (pushed; main and production untouched) |
+| Public | /properties and /areas/[slug]: 12 listings per page; page 1 is server-rendered; ?page=N in the address (back button and shared links work); crawlable pager links (rel next/prev); changing a filter returns to page 1; out-of-range page numbers are clamped |
+| Admin | Properties 12 and enquiries 10 per page (browser); emails 25 and activity log 25 per page (server: offset and filtered totals added to /api/admin/emails and /api/admin/activity) |
+| Components | components/pagination.tsx (numbered, compact, phone modes), components/property-grid.tsx, lib/use-url-page.ts |
+| Speed | content-visibility on property cards; deferred search input on the directory |
+| Admin icons | Sidebar, bottom bar and KPI icons use brand navy and coral only (active page in coral) |
+| Test result | tsc exit 0; production build exit 0; browser tests 13/14 (the one failure was 502s on /media images from the local dev server, not a code error); preview checked: /properties?page=2 shows 12 cards, 6 pages, no overflow |
+| Not visually checked | Pagers on the emails and activity screens with many rows (API changes covered by tsc only); phone screenshot of the public pager |
+| Cleanup | 60 fake audit rows, 60 fake mails and 16 local speed samples removed from Neon |

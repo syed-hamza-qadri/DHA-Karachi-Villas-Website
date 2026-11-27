@@ -101,3 +101,7 @@ Next person should: review the branch diff; run the owner test list in STATUS.md
 ## 2026-11-27 Claude: admin UI redesign
 
 Task: Make the admin simpler, lighter and more interactive (owner request). Files: components/admin/*, app/admin/page.tsx, app/globals.css. Commit a477ea1. Verification: screenshots on desktop and phone, tsc, build, preview bundle check. Next person should: review the branch diff and try Ctrl K, the tabs on the dashboard charts and the phone bottom bar. Concern: tables on Team access and Activity log still scroll sideways on phones.
+
+## 2026-11-27 Claude: pagination
+
+Task: proper pagination everywhere (owner request). Files: components/pagination.tsx, components/property-grid.tsx, lib/use-url-page.ts, property-directory, areas/[slug], admin pages (properties, enquiries, emails, activity), two admin APIs. Commit 5c5fea2. Verification in CHANGELOG. Next person should: open the emails and activity screens with more than 25 rows and confirm the pager and the Previous/Next buttons; note /areas/dha-phase-6 and /areas/dha-phase-8 are served by dedicated pages (404 under /areas by design).
