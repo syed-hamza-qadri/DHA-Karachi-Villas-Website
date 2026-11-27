@@ -13,7 +13,7 @@ Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code
 | R7 | medium | Video upload in the admin is not built. Ready: schema fields (video_*), player on the property page (tap to load, no autoplay), /media range support, rule set in D-19 | Client cannot add videos yet | Build direct-to-R2 presigned upload plus bucket CORS (needs the dashboard or an admin token), transcode guidance, poster upload |
 | R8 | low | Inbound email is pulled on demand (Check for new mail); the instant webhook is built but not configured | New mail appears only after a check or sync | After production deploy: add RESEND_WEBHOOK_SECRET in Vercel and a Resend webhook for email.received to /api/webhooks/resend |
 | R9 | medium | No bot challenge on forms (Cloudflare Turnstile). Present: honeypot, validation, rate limits | Determined spam could still get through | Create a Turnstile widget in the Cloudflare account and verify the token server-side |
-| R10 | medium | No Content-Security-Policy header | Less defence in depth against XSS | Add CSP in report-only mode with nonces for JSON-LD, then enforce |
+| R10 | low | Content-Security-Policy is enforced but allows inline scripts and styles (needed by Next.js bootstraps) | XSS defence in depth is partial | Move to nonce-based CSP only if the site becomes dynamic; keep admin free of third-party scripts |
 | R11 | medium | dhakv.com DNS is not on Cloudflare. Media is served through the site's own /media route (works, CDN-cached) | Image bytes use Vercel bandwidth when not already cached; a custom media domain is not possible yet | Optional later: move DNS to Cloudflare and set NEXT_PUBLIC_MEDIA_BASE_URL to a media subdomain |
 | R12 | medium | Admin has one owner (hamzaclients2154@gmail.com). Client staff are not added yet | Client staff cannot sign in | Owner signs in and adds people at /admin/users (no database edit needed any more) |
 | R13 | medium | 212 originals in R2 are not referenced by any property | They use about 17% of the image storage | Owner decides whether to purge them (one command) |
@@ -33,6 +33,9 @@ Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code
 | R22 | medium | Website content and SEO editor (titles, descriptions, page text) and external analytics (Cloudflare, Vercel, Google Search Console), plus SEO/GEO/AEO tooling, are not built | Content changes still need a developer | Next phase after listings, mail and team are accepted |
 | R23 | low | Owner has not yet signed in on the preview with a real code, nor sent a real mail from the preview | Production Resend path untested from Vercel | Owner test list in STATUS.md |
 | R24 | low | Page-speed numbers are real-visitor only; the preview has no real visitors, so the page is empty until traffic arrives | Looks empty at first | Expected; fills after go-live |
+
+| R25 | medium | First request of each image still goes edge function to R2 (about 0.4 to 0.8 s measured locally); later requests come from the CDN | First visitor to a never-viewed photo waits | Run scripts/warm-media-cache.mjs https://www.dhakv.com after every go-live; long term put R2 behind a Cloudflare custom domain (needs dhakv.com DNS on Cloudflare, R11) |
+| R26 | low | Login error for unknown emails reveals that an address is not on the list (owner request, D-47) | Someone could test which emails are admins, slowly (10 per hour per IP) | Owner can ask for the generic message again at any time |
 
 ## Fixed in code (for Codex to verify)
 

@@ -124,3 +124,15 @@ Scripts live in the Claude scratchpad (not in Git): e2e-admin2.mjs (API checks),
 | Not done on the preview | Real owner sign-in (code goes to the owner's inbox) and a send/receive test with the production Resend key: owner or Codex to do |
 
 Cleanup: all test admin users, sessions, codes, audit rows, speed samples and test mails were deleted from Neon; remaining: 1 admin user (owner), 70 properties.
+
+## Login, gallery, media and headers (2026-11-27, production build served locally)
+
+| Check | Result |
+| --- | --- |
+| Unknown email requests a code | 403 with a clear message, no email sent: PASS |
+| Cross-site request to the login API | 403: PASS |
+| Security headers on pages | CSP, X-Frame-Options, CORP, nosniff present: PASS |
+| /media image | 200, image/webp, immutable one-year cache: PASS |
+| Gallery switch time | 400 ms right after load, 6 to 8 ms (five switches) after warm-up; arrow key works: PASS |
+| Mail panel | Fills desktop height, no sideways scroll on desktop or phone: PASS |
+| Not tested | Real OTP email delivery to an allowed address from the preview (owner test); CDN timings on Vercel after go-live (use the warm script) |

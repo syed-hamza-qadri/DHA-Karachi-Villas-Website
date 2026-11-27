@@ -201,3 +201,17 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Test result | tsc exit 0; production build exit 0; browser tests 13/14 (the one failure was 502s on /media images from the local dev server, not a code error); preview checked: /properties?page=2 shows 12 cards, 6 pages, no overflow |
 | Not visually checked | Pagers on the emails and activity screens with many rows (API changes covered by tsc only); phone screenshot of the public pager |
 | Cleanup | 60 fake audit rows, 60 fake mails and 16 local speed samples removed from Neon |
+
+## 2026-11-27: Login hardening, fast gallery and media, full-height mail panel, CSP
+
+| Field | Detail |
+| --- | --- |
+| Commit | 812a148 on backend-neon-r2 (pushed; main and production untouched) |
+| Login | Only emails the owner added (admin_users, active) receive a code; any other address gets "This email does not have admin access. Ask the owner to add you." (403). Per-IP limit on lookups (10 per hour) so the list cannot be guessed in bulk; 429 and 502 messages when rate limited or when the email provider fails (before, the screen said "sent" even when nothing was sent). The last staff email is remembered on the device |
+| Team | Owner already adds more users at /admin/users; nobody else can |
+| Write protection | Every admin write (add, edit, delete, upload, mail, users) is capped at 400 per person per hour |
+| Headers | Content-Security-Policy in production (default-src self; scripts and styles self plus inline; img self, data, blob, images.unsplash.com; object none; base-uri self; form-action self; frame-ancestors self; upgrade-insecure-requests); Cross-Origin-Resource-Policy same-site; X-Permitted-Cross-Domain-Policies none |
+| Gallery | After the first photo is shown, every other photo is fetched and decoded in the background (neighbours first, two at a time, skipped when Data Saver is on); swipe on phones, arrow keys on desktop. Measured locally: first switch right after load 400 ms, every switch after warm-up 6 to 8 ms (before: each switch waited for a new download) |
+| Media | /media gateway moved to the edge runtime (instant start, near the visitor); scripts/warm-media-cache.mjs requests every 480 and 960 px variant once after deploy so even the first visitor is served from the CDN |
+| Mail panel | Fills the screen height on desktop; admin content area widened (max 1700 px) |
+| Test result | tsc 0; production build 0; login API: unknown email 403, cross-site 403; CSP and headers present locally; media 200 with immutable cache; gallery timings above; mail panel screenshot reviewed |

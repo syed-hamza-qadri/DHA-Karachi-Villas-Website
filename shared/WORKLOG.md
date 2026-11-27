@@ -105,3 +105,7 @@ Task: Make the admin simpler, lighter and more interactive (owner request). File
 ## 2026-11-27 Claude: pagination
 
 Task: proper pagination everywhere (owner request). Files: components/pagination.tsx, components/property-grid.tsx, lib/use-url-page.ts, property-directory, areas/[slug], admin pages (properties, enquiries, emails, activity), two admin APIs. Commit 5c5fea2. Verification in CHANGELOG. Next person should: open the emails and activity screens with more than 25 rows and confirm the pager and the Previous/Next buttons; note /areas/dha-phase-6 and /areas/dha-phase-8 are served by dedicated pages (404 under /areas by design).
+
+## 2026-11-27 Claude: login hardening, gallery speed, CSP
+
+Task: owner asked for allow-list-only login with a clear message, instant gallery switching, faster images, security pass and a full-height mail panel. Commit 812a148. Verification in QA_REPORT. Next person should: read D-47 to D-50 (they record the deliberate trade-offs), run scripts/warm-media-cache.mjs after go-live, and test one real sign-in from the preview.
