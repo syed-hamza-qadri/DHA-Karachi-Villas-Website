@@ -154,3 +154,15 @@ Cleanup: all test admin users, sessions, codes, audit rows, speed samples and te
 | Failed requests or script errors on 12 pages, desktop and phone | none after the legacy-id fix |
 | Secret scan of tracked files and branch diff | clean; only .env.example is tracked |
 | Dependency audit | 0 critical (was 3); see R6 and D-53 |
+
+## Links, SEO and photo loader round (2026-11-27)
+
+| Check | Result |
+| --- | --- |
+| Server HTML: 18 readable card links, pager links, spinner markup | PASS |
+| Old id, legacy "ID # KI6552", lower-case id: 308 to the readable address (first and later requests, one Location header) | PASS |
+| Readable address: 200 with matching canonical; unknown address 404 | PASS |
+| New listing flow: create hidden (404), publish, old id redirects, readable address renders | PASS |
+| Home: 6 listings, 2 rows | PASS |
+| Loader on a slow connection (400 kbit/s, 250 ms): 18 spinners, 18 hidden photos, 0 alt-text flashes; photos appear after loading | PASS |
+| Sitemap crawl: all addresses 200, title and canonical, JSON-LD valid, FAQPage and WebSite blocks parse | PASS |

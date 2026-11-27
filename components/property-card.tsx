@@ -7,7 +7,7 @@ import { availabilityLabels, formatPrice, type Property } from "@/lib/property-t
 export function PropertyCard({ property, index = 0, priority = false }: { property: Property; index?: number; priority?: boolean }) {
   const image = property.images?.[0] || property.image || PLACEHOLDER_IMAGE
   return (
-    <Link href={`/properties/${encodeURIComponent(property.id)}`} className="catalog-property-card" style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}>
+    <Link href={`/properties/${property.slug}`} className="catalog-property-card" style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}>
       <div className="catalog-property-image">
         <MediaImage src={image} alt={`${property.title} in ${property.location}`} priority={priority} />
         <span className="catalog-badge">{property.availability === "under_offer" ? availabilityLabels.under_offer : property.status}</span>

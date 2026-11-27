@@ -6,7 +6,7 @@ import { PropertyCard } from "@/components/property-card"
 import { pageHref, useUrlPage } from "@/lib/use-url-page"
 import type { Property } from "@/lib/property-types"
 
-export const PUBLIC_PAGE_SIZE = 12
+export const PUBLIC_PAGE_SIZE = 18
 
 /** One page of property cards plus the pager. The pager scrolls back to the top of the grid on change. */
 export function PropertyGrid({ properties, page, onPage, size = PUBLIC_PAGE_SIZE }: { properties: Property[]; page: number; onPage: (p: number) => void; size?: number }) {

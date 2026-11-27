@@ -117,3 +117,7 @@ Task: owner asked to implement the best large-scale approach for image speed. Do
 ## 2026-11-27 Claude: final hardening and release
 
 Task: owner promoted the build to production and asked for a full re-check with no remaining bugs, then a release. Done: audit-driven upgrade to Next 15.5 and React 19, zod 4, legacy-id 404 fixed, canonical links added, JSON-LD escaping, all suites re-run (QA_REPORT). Open: R27 and R25. Next person should: confirm R27 with the owner, run scripts/warm-media-cache.mjs after each deploy, and read D-51 to D-53.
+
+## 2026-11-27 Claude: links, SEO, loader
+
+Task: owner asked for friendly links instead of ids, more SEO/AEO/GEO, 6 on home, bigger pages, and a photo loader. Done and tested (CHANGELOG, QA_REPORT). Next person should: submit the sitemap in Search Console (R30), keep slugs stable (D-54), and read D-55 about the middleware redirect.

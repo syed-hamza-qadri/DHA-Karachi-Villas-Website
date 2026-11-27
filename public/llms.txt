@@ -1,0 +1,30 @@
+# DHA Karachi Villas
+
+> DHA Karachi Villas is a Karachi real estate agency that helps buyers, sellers and tenants find luxury houses, villas, residential plots and rental properties in DHA Karachi (Phases 1 to 8, including extensions and zones) and Clifton. Listings are managed by the team; availability is always confirmed by the team before a viewing.
+
+## Contact
+- Website: https://www.dhakv.com
+- Phone and WhatsApp: +92 311 1468222
+- Enquiries: https://www.dhakv.com/contact
+- Hours: Monday to Saturday, 10:00 to 20:00 (Pakistan time)
+
+## Main pages
+- [All properties for sale and rent](https://www.dhakv.com/properties): the full directory with filters and pages of 18 listings
+- [Houses for sale in DHA Karachi](https://www.dhakv.com/houses-for-sale-dha-karachi)
+- [Houses for rent in DHA Karachi](https://www.dhakv.com/houses-for-rent-dha-karachi)
+- [Luxury houses in DHA Karachi](https://www.dhakv.com/luxury-houses-dha-karachi)
+- [Residential plots in DHA Karachi](https://www.dhakv.com/residential-plots-dha-karachi)
+- [DHA Phase 6](https://www.dhakv.com/dha-phase-6) and [DHA Phase 8](https://www.dhakv.com/dha-phase-8)
+- [Browse by area](https://www.dhakv.com/areas): every DHA phase, extension, zone and Clifton block that has listings
+- [List your property](https://www.dhakv.com/sell) and [property management](https://www.dhakv.com/property-management)
+- [Buying and renting guides](https://www.dhakv.com/guides)
+- [Frequently asked questions](https://www.dhakv.com/faq)
+
+## How listings are written
+- Each listing page is at /properties/<readable-title>-<listing-id> and states price in PKR, area (square yards), bedrooms, bathrooms, location and photos.
+- Prices are asking prices in Pakistani rupees; availability can change and is confirmed by the team.
+- DHA Karachi Villas gives property guidance and coordination. Official DHA transfer, membership and legal procedures must be confirmed with the relevant authority or a qualified professional.
+
+## Machine-readable
+- Sitemap: https://www.dhakv.com/sitemap.xml (listings include photos)
+- Structured data: RealEstateAgent, WebSite, RealEstateListing with Offer, BreadcrumbList, ItemList and FAQPage in JSON-LD

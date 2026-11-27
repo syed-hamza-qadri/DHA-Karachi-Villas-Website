@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Bath, BedDouble, Building2, CheckCircle2, Chev
 import { MediaImage } from "@/components/media-image"
 import { MEDIA_BASE, PLACEHOLDER_IMAGE, responsiveImage } from "@/lib/media"
 import { availabilityLabels, formatPrice, type Property } from "@/lib/property-types"
+import { displayId } from "@/lib/slug"
 import { site, whatsappLink } from "@/lib/site"
 
 // The property is fetched on the server (crawlable, fast). This component only handles the gallery interaction.
@@ -49,7 +50,7 @@ export function PropertyDetail({ property }: { property: Property }) {
     return () => { stop = true; window.clearTimeout(t) }
   }, [images])
   const area = property.area || property.buildingSize
-  const whatsappUrl = whatsappLink(`Hi, I am interested in ${property.title} (Property ID: ${property.id}). Please share more details.`)
+  const whatsappUrl = whatsappLink(`Hi, I am interested in ${property.title} (Property ID: ${displayId(property.id)}). Please share more details.`)
   const previousImage = () => setSelectedImage((current) => (current - 1 + images.length) % images.length)
   const nextImage = () => setSelectedImage((current) => (current + 1) % images.length)
   const unavailable = property.availability === "sold" || property.availability === "rented"
@@ -115,7 +116,7 @@ export function PropertyDetail({ property }: { property: Property }) {
           <span>A DHA Karachi Villas representative will confirm current status before arranging a viewing.</span>
           <a href={whatsappUrl} target="_blank" rel="noreferrer" className="catalog-detail-whatsapp"><MessageCircle size={18} />WhatsApp the team</a>
           <a href={`tel:${site.phoneTel}`} className="catalog-detail-call"><Phone size={17} />Call {site.phoneDisplay}</a>
-          <Link href={`/contact?property=${encodeURIComponent(property.id)}`} className="catalog-detail-contact">Send an enquiry <ArrowUpRight size={16} /></Link>
+          <Link href={`/contact?property=${encodeURIComponent(displayId(property.id))}`} className="catalog-detail-contact">Send an enquiry <ArrowUpRight size={16} /></Link>
           <div style={{ display: "flex", gap: ".6rem", marginTop: "1rem" }}>
             <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="DHA Karachi Villas on Facebook"><Facebook size={18} /></a>
             <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="DHA Karachi Villas on Instagram"><Instagram size={18} /></a>

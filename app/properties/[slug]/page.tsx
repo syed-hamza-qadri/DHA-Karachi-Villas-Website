@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { jsonLd } from "@/lib/json-ld"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { PropertyDetail } from "@/components/property-detail"
 import { ancestorsOf, areaHref, getArea } from "@/lib/locations"
 import { getPublicProperty, listPropertyIds, priceWords } from "@/lib/properties"
@@ -10,7 +10,7 @@ export const revalidate = 300
 export const dynamicParams = true
 
 export async function generateStaticParams() {
-  return (await listPropertyIds().catch(() => [])).map((p) => ({ id: p.id }))
+  return (await listPropertyIds().catch(() => [])).map((p) => ({ slug: p.slug }))
 }
 
 const clean = (text: string, max: number) => {
@@ -18,9 +18,9 @@ const clean = (text: string, max: number) => {
   return t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, "")}…`
 }
 
-export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await paramsPromise
-  const property = await getPublicProperty(params.id).catch(() => null)
+  const property = await getPublicProperty(params.slug).catch(() => null)
   if (!property) return { title: "Property not found", robots: { index: false, follow: false } }
   const purpose = property.status === "For Rent" ? "for rent" : "for sale"
   // Many titles already say "for Sale" and name the area; only add what is missing.
@@ -34,19 +34,21 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
   return {
     title,
     description,
-    alternates: { canonical: `/properties/${encodeURIComponent(property.id)}` },
+    alternates: { canonical: `/properties/${property.slug}` },
     robots: { index: indexable, follow: true },
-    openGraph: { title, description, type: "website", url: `/properties/${encodeURIComponent(property.id)}`, images: image ? [{ url: image, width: 1600, height: 1100, alt: property.title }] : undefined },
+    openGraph: { title, description, type: "website", url: `/properties/${property.slug}`, images: image ? [{ url: image, width: 1600, height: 1100, alt: property.title }] : undefined },
     twitter: { card: "summary_large_image", title, description, images: image ? [image] : undefined },
   }
 }
 
-export default async function PropertyDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+export default async function PropertyDetailPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
   const params = await paramsPromise
-  const property = await getPublicProperty(params.id).catch(() => null)
+  const property = await getPublicProperty(params.slug).catch(() => null)
   if (!property) notFound()
+  // Old id-based addresses (for example /properties/MB3416) move permanently to the readable address.
+  if (property.slug !== params.slug) permanentRedirect(`/properties/${property.slug}`)
 
-  const url = `${site.url}/properties/${encodeURIComponent(property.id)}`
+  const url = `${site.url}/properties/${property.slug}`
   const area = getArea(property.areaSlug)
   const crumbs = [
     { name: "Home", url: site.url },

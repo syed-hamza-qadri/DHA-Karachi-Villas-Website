@@ -247,3 +247,19 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Media warm-up | scripts/warm-media-cache.mjs https://www.dhakv.com requested 1932 photo sizes, 0 failed; first photo requests now 0.2 to 0.46 s (before: up to 2.7 s) |
 | Rollback | Vercel, Deployments, promote the previous deployment; Supabase is untouched |
 | Note | Docs committed after this release go to the branch only, so production is not redeployed (a redeploy clears the CDN warm-up) |
+
+## 2026-11-27: Readable property links, SEO, AEO and GEO, 18 per page, photo loader
+
+| Field | Detail |
+| --- | --- |
+| Property links | /properties/MB3416 and /properties/ID%20%23%20KI6552 became /properties/325-yards-independent-house-for-sale-dha-phase-6-mb3416 and /properties/1000-yards-luxurious-house-for-sale-dha-phase-6-ki6552 (title plus cleaned id). Stored in a new properties.slug column (unique, never changes after creation, so shared links stay stable). Script: scripts/migration/06-property-slugs.mjs (additive, ran once, 70 rows). The legacy "ID # " prefix is dropped when an id is shown or sent to WhatsApp and the contact form |
+| Old addresses | Move permanently (308, one Location header) to the readable address: middleware.ts handles old ids without a database call for readable addresses; /api/resolve-property answers the lookup; the page itself also redirects as a fallback. Canonical, sitemap, structured data and every card use the readable address |
+| Sitemap | Lists only indexable listings (available and under offer; sold, rented and hidden are noindex) and adds the first photo of each for image search |
+| Home page | Six latest listings in two rows of three (was three) |
+| Properties and area pages | 18 listings per page (3 columns x 6 rows; was 12); 4 pages for 70 listings |
+| Photo loader | A small spinner turns while a photo downloads; the photo and its alt text stay hidden and then appear in one go with a short fade and de-blur; cached photos show instantly; failed photos show the placeholder; without JavaScript photos show normally; reduced-motion respected |
+| Landing links | Home "Homes for sale / rent" now go to /houses-for-sale-dha-karachi and /houses-for-rent-dha-karachi instead of query-string links |
+| AEO | FAQPage structured data on /faq (questions and answers can be quoted by answer engines) |
+| GEO | /llms.txt (what the business is, where it works, main pages, how listings are written, contact); html lang en-PK and og locale en_PK; WebSite structured data with a site search action; /api/ added to robots disallow |
+| Revalidation | Saving a listing refreshes both its readable address and its old id address, so a just-published listing never shows a stale 404 |
+| Test result | tsc 0; build 0; e2e 36/36; dashboard suite 32/32; admin interface 11/11; public suite 22/22 (slugs, redirects, 6 on home in 2 rows, loader states, 18 per page, pager); sitemap crawl all 200 |

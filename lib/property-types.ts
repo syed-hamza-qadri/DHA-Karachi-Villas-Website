@@ -18,6 +18,8 @@ export interface PropertyVideo {
 // Frontend data contract: the original fields are unchanged; new fields are additive.
 export interface Property {
   id: string
+  /** Public address segment: /properties/<slug> */
+  slug: string
   title: string
   price: number
   location: string

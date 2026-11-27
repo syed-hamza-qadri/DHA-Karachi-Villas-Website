@@ -69,7 +69,7 @@ function ListingCard({ property, index }: { property: Property; index: number })
   const image = property.images?.[0] || property.image || PLACEHOLDER_IMAGE
 
   return (
-    <Link href={`/properties/${encodeURIComponent(property.id)}`} className="catalog-property-card" style={{ animationDelay: `${index * 90}ms` }}>
+    <Link href={`/properties/${property.slug}`} className="catalog-property-card" style={{ animationDelay: `${index * 90}ms` }}>
       <div className="catalog-property-image">
         <MediaImage src={image} alt={`${property.title} in ${property.location}`} priority={index === 0} />
         <span className="catalog-badge">{property.status}</span>
@@ -125,7 +125,7 @@ export function HomeRedesign({ initialProperties }: { initialProperties: Propert
               <label><span>Area</span><select value={area} onChange={(event) => setArea(event.target.value)}><option value="">All DHA Karachi</option><AreaOptions /></select></label>
               <button type="submit"><Search size={18} />Search</button>
             </form>
-            <div className="catalog-hero-links"><Link href="/properties?status=for-sale">Homes for sale <ArrowUpRight size={15} /></Link><Link href="/properties?status=for-rent">Homes for rent <ArrowUpRight size={15} /></Link></div>
+            <div className="catalog-hero-links"><Link href="/houses-for-sale-dha-karachi">Homes for sale <ArrowUpRight size={15} /></Link><Link href="/houses-for-rent-dha-karachi">Homes for rent <ArrowUpRight size={15} /></Link></div>
           </div>
           <aside className="catalog-hero-aside">
             <p>WHY CHOOSE DHA KARACHI VILLAS</p>

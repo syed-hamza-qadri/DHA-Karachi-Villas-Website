@@ -3,7 +3,7 @@
 Last updated: 2026-11-27 (final hardening round)
 Owner: Claude. Reviewer: Codex. Companion files: CHANGELOG, BACKUP_MANIFEST, MIGRATION_REPORT, QA_REPORT, OPEN_ISSUES, DECISION_LOG, QUESTIONS_FOR_CODEX.
 
-**State: the owner promoted the new build to production (www.dhakv.com) on 2026-11-27 and checked admin sign-in. Final hardening round done: framework upgraded, all suites green (QA_REPORT final cross-check). Open: R27 (delta check) and R25 (media CDN, owner steps in MEDIA_CDN_RUNBOOK.md).**
+**State: live at www.dhakv.com. Latest round: readable property links with permanent redirects, SEO/AEO/GEO additions, 6 on home, 18 per page, photo loader (see CHANGELOG). Open: R27 (delta check), R25 (media CDN), R29 to R31 (share image, Search Console, Urdu).**
 
 ## Completed (with evidence)
 

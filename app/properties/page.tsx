@@ -18,7 +18,7 @@ export default async function PropertiesPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "DHA Karachi properties",
-    itemListElement: properties.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/properties/${encodeURIComponent(p.id)}`, name: p.title })),
+    itemListElement: properties.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/properties/${p.slug}`, name: p.title })),
   }
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(itemList) }} />

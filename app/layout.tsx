@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "DHA Karachi Villas",
     type: "website",
-    locale: "en_US",
+    locale: "en_PK",
   },
   twitter: {
     card: "summary_large_image",
@@ -85,15 +85,26 @@ const businessSchema = {
   sameAs: socialLinks.filter((l) => l.id !== "whatsapp").map((l) => l.href),
 }
 
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  url: site.url,
+  name: site.name,
+  inLanguage: "en-PK",
+  publisher: { "@id": `${site.url}/#agency` },
+  potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${site.url}/properties?search={search_term_string}` }, "query-input": "required name=search_term_string" },
+}
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-PK" suppressHydrationWarning>
       <body className={inter.variable}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(businessSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([businessSchema, websiteSchema]) }} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <SiteChrome>{children}</SiteChrome>
           <PerfBeacon />

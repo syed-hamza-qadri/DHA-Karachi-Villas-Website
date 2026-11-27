@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const latest = await listPublicProperties({ limit: 3, slim: true }).catch(() => [])
+  const latest = await listPublicProperties({ limit: 6, slim: true }).catch(() => [])
   return <HomeRedesign initialProperties={latest} />
 }

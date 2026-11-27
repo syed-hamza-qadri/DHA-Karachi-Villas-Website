@@ -755,3 +755,13 @@ body { background: var(--catalog-surface); color: var(--catalog-ink); font-famil
 
 /* Smooth, cheap scrolling through long grids: off-screen cards skip layout and paint until they are near the viewport. */
 .catalog-property-card { content-visibility: auto; contain-intrinsic-size: auto 26rem; }
+
+/* ---- Photo loading: spinner, hidden until loaded, then a short fade and de-blur ---- */
+@keyframes media-spin { to { transform: rotate(360deg); } }
+.media-loader { position: absolute; inset: 0; z-index: 1; width: 1.9rem; height: 1.9rem; margin: auto; border: 3px solid rgb(20 43 58 / .14); border-top-color: var(--catalog-accent, #c83b4d); border-radius: 50%; animation: media-spin .8s linear infinite; pointer-events: none; }
+.catalog-detail-thumbnails button { position: relative; }
+.catalog-detail-thumbnails .media-loader { width: 1.1rem; height: 1.1rem; border-width: 2px; }
+img.media-img { transition: opacity .45s ease, filter .6s ease, transform .55s ease; }
+img.media-img.is-pending { opacity: 0; filter: blur(10px); transform: scale(1.03); }
+@media (scripting: none) { img.media-img.is-pending { opacity: 1; filter: none; transform: none; } .media-loader { display: none; } }
+@media (prefers-reduced-motion: reduce) { .media-loader { animation-duration: 2s; } img.media-img { transition: opacity .2s ease; } }

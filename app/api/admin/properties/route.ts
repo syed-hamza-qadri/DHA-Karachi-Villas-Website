@@ -27,8 +27,8 @@ export async function POST(req: Request) {
   } else {
     do { id = `PROP${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}` } while (await propertyIdExists(id))
   }
-  await insertProperty(id, data)
+  const slug = await insertProperty(id, data)
   await logAudit(auth.session.email, "create", "property", id, { title: data.title })
-  revalidateCatalog(id)
+  revalidateCatalog(slug, id)
   return NextResponse.json({ ok: true, id }, { status: 201, headers: noStore })
 }

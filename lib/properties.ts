@@ -6,6 +6,8 @@ import type { Availability, Property } from "@/lib/property-types"
 
 export * from "@/lib/property-types"
 
+import { makeSlug } from "@/lib/slug"
+
 const r2Enabled = () => Boolean(process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID)
 const num = (v: unknown): number | null => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null)
 const iso = (v: unknown): string => (v ? new Date(v as string).toISOString() : "")
@@ -21,6 +23,7 @@ export function mapPropertyRecord(row: Record<string, unknown>): Property {
   const poster = typeof row.video_poster_key === "string" && row.video_poster_key ? imageUrl(row.video_poster_key, enabled) : null
   return {
     id: String(row.id ?? ""),
+    slug: (typeof row.slug === "string" && row.slug) || makeSlug(String(row.title ?? "Untitled property"), String(row.id ?? "")),
     title: String(row.title ?? "Untitled property"),
     price: num(row.price) ?? 0,
     location: String(row.location ?? "DHA Karachi").trim(),
@@ -71,14 +74,16 @@ export async function getPublicProperty(id: string): Promise<Property | null> {
   // Legacy ids can contain spaces or # (for example "ID # KI6552"); depending on how the URL arrives the id may still be percent-encoded.
   let decoded = id
   try { decoded = decodeURIComponent(id) } catch { /* keep as is */ }
-  const rows = await query("select * from public.properties where id = any($1::text[]) and availability <> 'hidden' limit 1", [[...new Set([id, decoded])]])
+  // Matches the public slug first; old id-based addresses (and legacy ids with spaces or #) still resolve so the page can redirect.
+  const keys = [...new Set([id, decoded])]
+  const rows = await query("select * from public.properties where (slug = any($1::text[]) or id = any($1::text[]) or lower(id) = any($2::text[])) and availability <> 'hidden' order by (slug = any($1::text[])) desc nulls last limit 1", [keys, keys.map((k) => k.toLowerCase())])
   return rows[0] ? mapPropertyRecord(rows[0]) : null
 }
 
-export async function listPropertyIds(): Promise<{ id: string; updatedAt: string }[]> {
+export async function listPropertyIds(): Promise<{ id: string; slug: string; updatedAt: string }[]> {
   if (!hasDb()) return []
-  const rows = await query<{ id: string; updated_at: unknown }>("select id, updated_at from public.properties where availability <> 'hidden' order by created_at desc")
-  return rows.map((r) => ({ id: r.id, updatedAt: iso(r.updated_at) }))
+  const rows = await query<{ id: string; slug: string | null; title: string; updated_at: unknown }>("select id, slug, title, updated_at from public.properties where availability <> 'hidden' order by created_at desc")
+  return rows.map((r) => ({ id: r.id, slug: r.slug || makeSlug(r.title, r.id), updatedAt: iso(r.updated_at) }))
 }
 
 export async function areaCounts(): Promise<Record<string, number>> {
@@ -155,19 +160,30 @@ const cols = (p: PropertyWrite) => [
   p.bedrooms, p.bathrooms, p.area, p.buildingSize, JSON.stringify(p.features), p.availability, p.areaSlug ?? detectArea(p.location),
 ]
 
-export async function insertProperty(id: string, p: PropertyWrite): Promise<void> {
-  await query(
-    `insert into public.properties (id,title,price,location,image,images,type,status,category,description,bedrooms,bathrooms,area,building_size,features,availability,area_slug)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17)`,
-    [id, ...cols(p)],
-  )
+/** Inserts a listing and returns its public slug (made from the title and id; a counter is added in the rare case it is taken). */
+export async function insertProperty(id: string, p: PropertyWrite): Promise<string> {
+  const base = makeSlug(p.title, id)
+  for (let n = 1; n <= 6; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`
+    try {
+      await query(
+        `insert into public.properties (id,title,price,location,image,images,type,status,category,description,bedrooms,bathrooms,area,building_size,features,availability,area_slug,slug)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17,$18)`,
+        [id, ...cols(p), slug],
+      )
+      return slug
+    } catch (e) {
+      if (!String((e as Error).message).includes("properties_slug_key") || n === 6) throw e
+    }
+  }
+  throw new Error("Could not create a unique address for this listing")
 }
 
 export async function updatePropertyRow(id: string, p: PropertyWrite): Promise<boolean> {
   const rows = await query(
     `update public.properties set title=$2,price=$3,location=$4,image=$5,images=$6,type=$7,status=$8,category=$9,description=$10,
-       bedrooms=$11,bathrooms=$12,area=$13,building_size=$14,features=$15::jsonb,availability=$16,area_slug=$17 where id=$1 returning id`,
-    [id, ...cols(p)],
+       bedrooms=$11,bathrooms=$12,area=$13,building_size=$14,features=$15::jsonb,availability=$16,area_slug=$17,slug=coalesce(slug,$18) where id=$1 returning id`,
+    [id, ...cols(p), makeSlug(p.title, id)],
   )
   return rows.length > 0
 }
