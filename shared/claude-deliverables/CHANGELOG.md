@@ -140,3 +140,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | --- | --- |
 | Action | Claude cannot type secrets into web forms, so it prepared a minimal file outside the repo with only the 6 variables the running site needs, copied it to the clipboard, and opened the Vercel Environment Variables page. The owner pastes. |
 | Findings | Vercel team is on Hobby (non-commercial) and the project had no environment variables (OPEN_ISSUES R5). |
+
+## 2026-11-28: Branch pushed, Vercel preview verified, phone fix
+
+| Field | Detail |
+| --- | --- |
+| Git | Branch backend-neon-r2 created from main; commits 187aef1 (content/SEO pages), e49879a (backend), 80f565b (phone fix); pushed. main and production untouched |
+| Files changed in the fix | app/globals.css (one rule: .catalog-detail-grid > * { min-width: 0 }) |
+| Test result | Preview Ready; automated route, cache, security and 360 px layout checks pass (QA_REPORT) |

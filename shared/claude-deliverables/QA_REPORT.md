@@ -71,3 +71,20 @@ After the last code changes (all-or-nothing image upload cleanup, silent honeypo
 ## Not tested yet
 
 Live Vercel preview and production (env vars not set there yet); real phone layouts; WhatsApp and phone links on a phone (links are plain wa.me and tel: anchors); admin add/edit through the browser UI forms (the API behind them is tested; the form patches compile but were not clicked); email receipt in a real inbox; video upload (not built); inbound email (not built); Turnstile and CSP (not built).
+
+## Vercel preview verification (2026-11-28)
+
+Branch `backend-neon-r2` was pushed (commits 187aef1 content/SEO pages, e49879a backend, 80f565b phone fix). Vercel built a preview (status Ready) while production stayed on the old commit f8ab8ba. Checks run from the signed-in browser against the preview URL:
+
+| Check | Result |
+| --- | --- |
+| 16 routes (home, properties, areas, area pages, SEO pages, contact, guides, faq, sitemap, robots, 3 admin pages) | all 200; pages prerendered or cached at the edge |
+| /properties | 70 cards from Neon; edge cache HIT; images load from /media (R2) |
+| Property page | title, canonical and RealEstateListing JSON-LD present |
+| Unknown property and area | real 404 |
+| Admin APIs without login (me, properties, storage, enquiries, upload-image) | 401 |
+| /media | immutable cache-control; first request MISS then HIT at the Vercel edge (age increasing); path traversal 404 |
+| Sitemap | 98 URLs including all 70 properties |
+| Headers | HSTS, nosniff, X-Frame-Options present; no X-Powered-By |
+| Phone layout at 360 px (iframe measurement) | first run found a real bug: property pages scrolled sideways (page 1229 px wide) because the 15-thumbnail strip widened the grid; fixed in 80f565b; re-measured 20 pages (home, properties, areas, area page, contact, guides, faq, sell, admin, 11 property pages): no overflow, 0 broken images |
+| Admin sign-in with a real emailed code, real add/edit/upload through the forms, contact form delivery to a real inbox | NOT done on the preview (needs the owner inbox; contact submission would also email the business address) |

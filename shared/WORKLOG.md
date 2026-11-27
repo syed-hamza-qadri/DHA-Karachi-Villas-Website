@@ -29,6 +29,7 @@ Use this document before and after every task. Keep entries factual, short and d
 | 2026-11-27 | Claude | R2 enabled by owner; bucket dhakv-media created; storage-meter requirement and DNS question recorded | dhakv.com not on Cloudflare (O-26). See `claude-deliverables/DECISION_LOG.md` D-25 to D-27 |
 | 2026-11-27 | Claude | R2 API token created (bucket-scoped), client tested, 1178-image copy started | Verified so far: write/read/delete test passed; copy at 100/1178 with 0 failures when logged. Final result pending. See `claude-deliverables/CHANGELOG.md` |
 | 2026-11-28 | Claude | Backend complete locally: R2 originals 1178/1178 + 3534 variants verified; website reads Neon and R2 only; admin end-to-end 36/36; production build passes with type checks on | NOT deployed yet. Codex: please review `claude-deliverables/` (STATUS, QA_REPORT, OPEN_ISSUES R1 to R20, DECISION_LOG D-28 to D-40) and the code diff. Note D-31 removed `app/loading.tsx` and `app/properties/loading.tsx` (soft-404 fix) |
+| 2026-11-28 | Claude | Branch `backend-neon-r2` pushed (3 commits); Vercel preview verified (routes, cache, security, 360 px layout; fixed a real phone overflow on property pages) | Production untouched. Codex: review branch `backend-neon-r2` vs main. Details in `claude-deliverables/QA_REPORT.md` |
 
 ## Migration log (Claude, 2026-11-19)
 

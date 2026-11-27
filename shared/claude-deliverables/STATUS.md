@@ -3,7 +3,7 @@
 Last updated: 2026-11-28
 Owner: Claude. Reviewer: Codex. Companion files: CHANGELOG, BACKUP_MANIFEST, MIGRATION_REPORT, QA_REPORT, OPEN_ISSUES, DECISION_LOG, QUESTIONS_FOR_CODEX.
 
-**State: backend work is complete and verified LOCALLY. NOT yet deployed, so finalization is NOT claimed. The next step is a Vercel preview deployment with the new environment variables (OPEN_ISSUES R1).**
+**State: backend complete and verified locally AND on a Vercel PREVIEW (branch backend-neon-r2). Production (www.dhakv.com) still runs the old code. Finalization is NOT claimed until the owner signs in to the admin on the preview, the branch is merged and watched.**
 
 ## Completed (with evidence)
 
@@ -27,11 +27,10 @@ Nothing running. Waiting on the owner for the Vercel environment variables and a
 
 ## Exact next step
 
-1. DONE: environment variables set in Vercel (Production and Preview), checked by name. Remaining hygiene: mark DATABASE_URL, R2_SECRET_ACCESS_KEY, RESEND_API_KEY as Sensitive when secrets are rotated.
-2. Commit on a new branch (UI work and backend work as separate commits), push, and open the Vercel preview URL. Needs the owner go-ahead because pushing publishes code; pushing to main would deploy the live domain, so use a branch.
-3. Claude runs the QA checklist against the preview (routes, admin sign-in with a real email code, add/edit/delete, upload, contact form to a test address, phone layouts), then records results.
-4. Final delta backup, merge to main, 48-hour watch, then 14-day rollback window.
-5. At wrap-up: rotate all secrets that appeared in chat (OPEN_ISSUES R2).
+1. Owner opens the preview (https://dha-karachi-villas-website-git-backend-neon-r2-hamzaclients2154.vercel.app), signs in at /admin/listings with the emailed code, adds a test listing with photos, edits it, deletes it, and sends no real enquiry (or sets ENQUIRY_TO_EMAIL first).
+2. Client decision on Vercel Hobby versus Pro (OPEN_ISSUES R5) before go-live.
+3. Final delta backup of Supabase (scripts 01, 02, 03, 04 are re-runnable), then merge the branch to main; Vercel deploys production; 48-hour watch; 14-day rollback window.
+4. Rotate every secret that appeared in chat and mark Vercel variables Sensitive (R2).
 
 ## Not finished (genuine)
 
