@@ -34,7 +34,7 @@ Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code
 | R23 | low | Owner has not yet signed in on the preview with a real code, nor sent a real mail from the preview | Production Resend path untested from Vercel | Owner test list in STATUS.md |
 | R24 | low | Page-speed numbers are real-visitor only; the preview has no real visitors, so the page is empty until traffic arrives | Looks empty at first | Expected; fills after go-live |
 
-| R25 | medium | First request of each image still goes edge function to R2 (about 0.4 to 0.8 s measured locally); later requests come from the CDN | First visitor to a never-viewed photo waits | Run scripts/warm-media-cache.mjs https://www.dhakv.com after every go-live; long term put R2 behind a Cloudflare custom domain (needs dhakv.com DNS on Cloudflare, R11) |
+| R25 | medium | First request of a never-viewed photo still takes 0.4 to 2.6 s (CDN miss: edge function to R2) | First visitor to a new photo waits | Run scripts/warm-media-cache.mjs after go-live (uploads auto-warm already); then MEDIA_CDN_RUNBOOK.md: move dhakv.com DNS to Cloudflare and serve media from media.dhakv.com. Needs owner approval for the DNS move |
 | R26 | low | Login error for unknown emails reveals that an address is not on the list (owner request, D-47) | Someone could test which emails are admins, slowly (10 per hour per IP) | Owner can ask for the generic message again at any time |
 
 ## Fixed in code (for Codex to verify)

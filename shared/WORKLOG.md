@@ -109,3 +109,7 @@ Task: proper pagination everywhere (owner request). Files: components/pagination
 ## 2026-11-27 Claude: login hardening, gallery speed, CSP
 
 Task: owner asked for allow-list-only login with a clear message, instant gallery switching, faster images, security pass and a full-height mail panel. Commit 812a148. Verification in QA_REPORT. Next person should: read D-47 to D-50 (they record the deliberate trade-offs), run scripts/warm-media-cache.mjs after go-live, and test one real sign-in from the preview.
+
+## 2026-11-27 Claude: media CDN follow-up
+
+Task: owner asked to implement the best large-scale approach for image speed. Done: auto-warm after upload, CSP follows the media host, runbook. Not done: the Cloudflare custom domain (needs the owner to move DNS; see MEDIA_CDN_RUNBOOK.md). Next person should: check that the runbook step 2 (DNS record comparison) is followed before anyone changes name servers.

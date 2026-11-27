@@ -215,3 +215,14 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Media | /media gateway moved to the edge runtime (instant start, near the visitor); scripts/warm-media-cache.mjs requests every 480 and 960 px variant once after deploy so even the first visitor is served from the CDN |
 | Mail panel | Fills the screen height on desktop; admin content area widened (max 1700 px) |
 | Test result | tsc 0; production build 0; login API: unknown email 403, cross-site 403; CSP and headers present locally; media 200 with immutable cache; gallery timings above; mail panel screenshot reviewed |
+
+## 2026-11-27: Media speed follow-up and CDN plan
+
+| Field | Detail |
+| --- | --- |
+| Why | Owner asked for the loading issues to be fixed the way large sites do it |
+| Auto-warm on upload | lib/warm-client.ts: after an admin uploads photos, the browser requests the 480 and 960 px sizes once so the CDN holds them for visitors in the same region |
+| CSP | next.config.mjs now allows the media host from NEXT_PUBLIC_MEDIA_BASE_URL, so switching to media.dhakv.com needs no code change |
+| Research result | Cloudflare documents r2.dev as development only (rate limited) and the Worker cache as inactive on workers.dev, so the production-grade path is a custom domain on Cloudflare; a Worker on workers.dev was therefore NOT built |
+| Runbook | shared/claude-deliverables/MEDIA_CDN_RUNBOOK.md (measured timings, current DNS facts, 8 steps, rollback, the one risk: DNS records for email) |
+| Test result | tsc 0; production build 0 |

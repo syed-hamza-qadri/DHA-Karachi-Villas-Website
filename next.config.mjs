@@ -3,12 +3,13 @@
 // Content-Security-Policy (production only; the dev server needs eval and websockets). Scripts and styles allow inline because
 // Next.js injects small inline bootstraps; everything else is locked to this site, which blocks injected third-party scripts,
 // hidden form posts to other sites, plugin content and framing by other sites.
+const mediaOrigin = (() => { try { return new URL(process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "").origin } catch { return "" } })()
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com",
-  "media-src 'self' blob:",
+  `img-src 'self' data: blob: https://images.unsplash.com ${mediaOrigin}`.trim(),
+  `media-src 'self' blob: ${mediaOrigin}`.trim(),
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-src 'self'",

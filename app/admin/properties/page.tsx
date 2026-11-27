@@ -28,6 +28,7 @@ import { useAdmin } from "@/components/admin/shell"
 import { StorageMeter } from "@/components/admin/storage-meter"
 import { AreaOptions } from "@/components/property-directory"
 import { compressImage } from "@/lib/client-image"
+import { warmImages } from "@/lib/warm-client"
 import { imageUrl as mediaUrl } from "@/lib/media"
 import { Edit, Trash2, Plus, X, Upload, Search, Lock } from "lucide-react"
 
@@ -398,6 +399,7 @@ export default function AdminListingsPage() {
       let newImageUrls: string[] = []
       if (editImages.length > 0) {
         newImageUrls = await uploadImages(editImages)
+        warmImages(newImageUrls)
         toast({
           title: "Images Uploaded",
           description: `Successfully uploaded ${newImageUrls.length} new image(s).`,

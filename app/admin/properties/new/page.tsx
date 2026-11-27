@@ -15,6 +15,7 @@ import { toast } from "@/hooks/use-toast"
 import { StorageMeter } from "@/components/admin/storage-meter"
 import { AreaOptions } from "@/components/property-directory"
 import { compressImage } from "@/lib/client-image"
+import { warmImages } from "@/lib/warm-client"
 import { Upload, X, Plus } from "lucide-react"
 
 interface FormData {
@@ -241,6 +242,7 @@ export default function AddPropertyPage() {
       let imageUrls: string[] = []
       if (images.length > 0) {
         imageUrls = await uploadImages(images)
+        warmImages(imageUrls)
         toast({
           title: "Images Uploaded",
           description: `Successfully uploaded ${imageUrls.length} image(s).`,
