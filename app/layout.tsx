@@ -6,21 +6,28 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from "@/components/theme-provider"
+import { site, socialLinks } from "@/lib/site"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dhakv.com"),
+  metadataBase: new URL("https://www.dhakv.com"),
   title: {
     default: "DHA Karachi Properties | DHA Karachi Villas",
     template: "%s | DHA Karachi Villas",
   },
   description:
-    "DHA Karachi Villas helps buyers, sellers and tenants explore DHA Karachi villas, homes, plots and rental properties with local market guidance.",
+    "DHA Karachi Villas helps buyers, sellers and tenants explore luxury houses, villas, residential plots and rental properties across DHA Karachi, including Phase 6 and Phase 8.",
   keywords: [
     "DHA Karachi real estate",
-    "House for sale in DHA Karachi",
-    "DHA Plot for sale",
+    "house for sale in DHA Karachi",
+    "houses for sale in DHA Phase 6",
+    "houses for sale in DHA Phase 8",
+    "luxury houses for sale in DHA Karachi",
+    "house for rent in DHA Karachi",
+    "furnished house for rent DHA Karachi",
+    "sell my house in DHA Karachi",
+    "property valuation DHA Karachi",
     "DHA Karachi Villas",
     "premium properties DHA",
     "luxury apartments DHA",
@@ -33,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "DHA Karachi Properties | DHA Karachi Villas",
     description:
-      "Explore DHA Karachi villas, homes, plots and rental properties with local market guidance.",
+      "Explore luxury houses, villas, residential plots and rental properties across DHA Karachi, including Phase 6 and Phase 8.",
     url: "/",
     siteName: "DHA Karachi Villas",
     type: "website",
@@ -43,7 +50,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "DHA Karachi Properties | DHA Karachi Villas",
     description:
-      "Explore DHA Karachi villas, homes, plots and rental properties with local market guidance.",
+      "Explore luxury houses, villas, residential plots and rental properties across DHA Karachi, including Phase 6 and Phase 8.",
   },
   robots: {
     index: true,
@@ -56,13 +63,23 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  icons: {
-    icon: "https://gvitckactendhzpjezgu.supabase.co/storage/v1/object/public/property-images/property-images/1752626165307-r8x5nwjk5l.jpg",
-    shortcut:
-      "https://gvitckactendhzpjezgu.supabase.co/storage/v1/object/public/property-images/property-images/1752626165307-r8x5nwjk5l.jpg",
-    apple:
-      "https://gvitckactendhzpjezgu.supabase.co/storage/v1/object/public/property-images/property-images/1752626165307-r8x5nwjk5l.jpg",
-  },
+}
+
+const businessSchema = {
+  "@context": "https://schema.org",
+  "@type": "RealEstateAgent",
+  "@id": `${site.url}/#agency`,
+  name: site.name,
+  url: site.url,
+  logo: `${site.url}/icon.png`,
+  image: `${site.url}/icon.png`,
+  telephone: site.phoneTel,
+  email: site.email,
+  description: "Residential real estate assistance for luxury houses, villas, residential plots and rental properties in DHA Karachi and Clifton, with particular focus on DHA Phase 6 and DHA Phase 8.",
+  address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: site.address.city, addressCountry: site.address.country },
+  areaServed: ["DHA Karachi", "DHA Phase 6", "DHA Phase 8", "Clifton"],
+  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "10:00", closes: "20:00" }],
+  sameAs: socialLinks.filter((l) => l.id !== "whatsapp").map((l) => l.href),
 }
 
 export default function RootLayout({
@@ -73,6 +90,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.variable}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema) }} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <Header />
           <main>{children}</main>

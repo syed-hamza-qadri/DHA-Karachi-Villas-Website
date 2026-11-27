@@ -1,0 +1,142 @@
+# CHANGELOG
+
+Newest entry last. Times are machine local time. Each entry lists exact files, the reason and the test result.
+
+## 2026-11-19 ~08:30: Read-only Supabase backup tooling
+
+| Field | Detail |
+| --- | --- |
+| Files added | `scripts/migration/01-supabase-backup.mjs`, `scripts/migration/README.md` |
+| Reason | Phase 1 needs a repeatable, read-only audit and backup that validates counts and checksums. `pg_dump` is not installed on this machine and the repo SQL does not describe the live schema, so the schema/data/images must be read from the live project. |
+| What it does | Opens the database in `BEGIN READ ONLY`; audits tables, columns, constraints, indexes, RLS, policies, grants, triggers, functions, buckets; exports user tables as JSONL; downloads storage objects; writes image manifest and sha256 checksums; writes outside the repo. |
+| Test result | `node --check` printed `SYNTAX_OK`. Run without credentials exited 1 with the "SUPABASE_DB_URL is not set" message. **Not run against a real database**, so its SQL is unexecuted. |
+
+## 2026-11-19 ~08:35: Dev dependency
+
+| Field | Detail |
+| --- | --- |
+| Files changed | `package.json` (+1 line in devDependencies), `pnpm-lock.yaml` |
+| Reason | `pg` driver for the migration script. |
+| Test result | `pnpm add -D pg` finished: `+ pg 8.23.1`. Existing unmet-peer warnings in the output predate this change. `tsc`/build not run (no app code changed). |
+
+## 2026-11-19 ~08:40: Environment template and ignore rule
+
+| Field | Detail |
+| --- | --- |
+| Files changed | `.env.example` (new), `.gitignore` (appended `!.env.example`) |
+| Reason | `.gitignore` had `.env*`, which would also hide the template. Template lists variable names only, including planned Neon/R2/Stream names as comments. |
+| Test result | `git check-ignore -v .env.example .env.local` showed the negation rule matching `.env.example` (so it is tracked) and `.env*` matching `.env.local` (ignored). Secret scan found no values. |
+
+## 2026-11-19 ~08:45: Shared documentation
+
+| Field | Detail |
+| --- | --- |
+| Files changed | `shared/WORKLOG.md` (active-work row, verified-state row, migration log with 6 code findings), `shared/PROJECT_HANDOFF.md` (new "Backend migration status" section) |
+| Reason | Required by the handoff protocol; records findings and the pause. |
+| Test result | Markdown table in WORKLOG re-checked after one edit that had left a blank line inside it; fixed. |
+
+## 2026-11-19 ~08:58: Backup location aligned to owner specification
+
+| Field | Detail |
+| --- | --- |
+| Files changed | `scripts/migration/01-supabase-backup.mjs` (default output folder), `scripts/migration/README.md`, `shared/WORKLOG.md` (path text) |
+| Reason | Owner specified `Documents\DHA-Karachi-Villas-Backups\YYYY-MM-DD\`; the script previously defaulted to `Documents\DHA-Backups\supabase-YYYY-MM-DD`. |
+| Test result | `node --check` printed `SYNTAX_OK`; `grep -rn "DHA-Backups" scripts shared` returned no matches. |
+
+## 2026-11-19 ~09:00: Claude deliverables folder
+
+| Field | Detail |
+| --- | --- |
+| Files added | `shared/claude-deliverables/` with STATUS, CHANGELOG, BACKUP_MANIFEST, MIGRATION_REPORT, QA_REPORT, OPEN_ISSUES, DECISION_LOG |
+| Reason | Owner requires separate documentation so Codex can cross-check independently. |
+| Test result | Files created; all contents reflect actual state (nothing run against Supabase). |
+
+## Files NOT changed
+
+No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or reference project was modified. Supabase, Neon and Cloudflare were not touched. The git working tree also contains uncommitted frontend changes from earlier Codex sessions that are not part of this work.
+
+## 2026-11-25/27: Audit run via logged-in Supabase CLI; script fixes
+
+| Field | Detail |
+| --- | --- |
+| Files changed | `scripts/migration/01-supabase-backup.mjs` |
+| Changes | (1) New `--via-cli <project-ref>` transport: queries go through `supabase db query --remote --read-only`, which connects as Supabase's built-in `supabase_read_only_user` role (no write privileges), so no DB password is needed. (2) Read-only proof now accepts either `transaction_read_only=on` (direct connection) or that role (CLI route); the run aborts if neither holds. (3) Parser accepts both JSON shapes the CLI prints (object with `rows` when it detects an agent, plain array in a normal terminal). (4) Grants now read from `pg_class.relacl` via `aclexplode` because `information_schema.role_table_grants` hides other roles' grants and returned an empty (false-negative) result. (5) CLI errors now show a short stdout excerpt. |
+| Test result | `node --check` SYNTAX_OK. `--audit-only --via-cli` completed once (files in the 2026-11-25 backup folder, report says Failures: none). Full backup run started in the owner's Terminal tab and is **in progress**; not yet verified. |
+| Note | The CLI login flipped to a second Supabase account twice (DHAKV then returns HTTP 403). Fixed by logout + login with the DHAKV account; last login was completed through Edge. |
+
+## 2026-11-27: Full Supabase backup completed and verified
+
+| Field | Detail |
+| --- | --- |
+| Files changed | None in the repo (backup written outside Git) |
+| Reason | Phase 1 requirement: complete, validated backup before any migration |
+| Evidence | Report in external folder: properties 70/70, images 1178/1178, bytes 1,017,417,035 = metadata total, Failures 0. `node scripts/migration/01-supabase-backup.mjs --verify <folder>` printed "OK: 1187 files verified." |
+| Data observations | IDs are unique text but NOT all PROPxxxx: many use custom prefixes (two letters plus digits, up to 5 digits). All 70 prices are integer-looking strings. No NULL or empty images arrays (max 23 per property). 62 For Sale, 8 For Rent. |
+
+## 2026-11-27: Neon database created by owner; clipboard helper added
+
+| Field | Detail |
+| --- | --- |
+| Files added | `scripts/migration/save-secret-from-clipboard.mjs` |
+| Reason | Owner must not paste connection strings or keys in chat and editing .env.local by hand is error-prone. The helper reads the copied value, validates its shape (for Neon: neon.tech host, direct not pooled, sslmode=require, password present), writes/replaces one line in git-ignored .env.local, prints only a safe summary, and clears the clipboard. Allowed names: NEON_DATABASE_URL, R2_*, RESEND_API_KEY. |
+| Test result | `node --check` SYNTAX_OK; `git check-ignore` confirms .env.local is ignored. Not yet run on a real value (nothing copied yet). |
+| Owner actions reported | Neon database `dhakv` created via Vercel marketplace (Free, iad1, Auth/Realtime off); at the "Connect a Project" screen the owner chose Skip, so the live Vercel project received no new env vars. Owner then reports adding Neon to a new Vercel deployment (details not yet confirmed by Claude). `.env.local` did not exist at the time of the last check. |
+
+## 2026-11-27: Integrations checked; Resend key stored
+
+| Field | Detail |
+| --- | --- |
+| Files changed | `.env.local` created locally (git-ignored; holds RESEND_API_KEY only; never committed). Docs updated. |
+| Verification | Resend: `GET /domains` returned HTTP 200 with one domain, dhakv.com, status verified, sending enabled, receiving enabled (region ap-northeast-1). Key not printed. Neon console (owner's signed-in browser): projects "dhakv" (new, AWS US East 1, Free) and an unrelated older project that was not touched; dhakv shows a Vercel Production label and the owner's Skip choice left its Vercel project column empty. Vercel (owner's signed-in tab): team "Hamza Client Projects" contains `dha-karachi-villas-website` with www.dhakv.com. |
+| Not done | NEON_DATABASE_URL still not saved: the in-browser Copy button does not reach the system clipboard, so the clipboard helper correctly refused (it validates the value and saved nothing). Owner needs one manual click on Copy. |
+
+## 2026-11-27: Neon staging database imported and verified
+
+| Field | Detail |
+| --- | --- |
+| Files added | `scripts/migration/02-neon-import-compare.mjs` (import + compare; refuses to overwrite; no secrets) |
+| Files changed | `.env.example` (DATABASE_URL pooled and NEON_DATABASE_URL direct now listed by name); `.env.local` locally only (NEON_DATABASE_URL, DATABASE_URL pooled, RESEND_API_KEY; git-ignored) |
+| Neon connection test | Direct and pooled hosts both connected with verified TLS; Postgres 18.7; database empty before import (0 public tables). |
+| Import and compare | 70 rows imported in one transaction; compare: 70 vs 70 rows, 20 columns, 0 missing, 0 extra, 0 field mismatches; second pass identical; images[] total 966 = 966; constraints and indexes confirmed. |
+| Note | Supabase was not contacted in this step. Neon is a copy only; nothing in the website reads it yet. |
+
+## 2026-11-27: Cloudflare R2 enabled and bucket created
+
+| Field | Detail |
+| --- | --- |
+| Files changed | Docs only (no code) |
+| Actions | Owner added the free R2 subscription (billing dashboard then showed $0.00 billable usage). Claude, in the owner's signed-in Cloudflare tab, created bucket `dhakv-media` (Standard, automatic location, Asia Pacific, private). Account domain list is empty: dhakv.com is not on this Cloudflare account. |
+| Not done | R2 API token (needs owner's explicit OK), public delivery, image copy. No objects uploaded yet. |
+
+## 2026-11-27: R2 token, client and original-image copy
+
+| Field | Detail |
+| --- | --- |
+| Files added | `scripts/migration/r2-client.mjs` (SigV4 client, no secrets), `scripts/migration/03-r2-copy-originals.mjs` (copy + verify, never deletes) |
+| Files changed | `package.json` and `pnpm-lock.yaml` (dependency `aws4fetch` 1.0.20), `scripts/migration/save-secret-from-clipboard.mjs` (shape checks for R2 values), `.env.local` locally only |
+| Token | Created by Claude in the owner's Cloudflare tab, after the owner's explicit OK: name dhakv-media-app, Object Read and Write, bucket dhakv-media only. Owner pasted the credentials page in chat; only Access Key ID and Secret were stored. |
+| R2 test | List (0 objects), PUT, HEAD, GET, DELETE on a temporary object all succeeded; ETag equalled the local MD5; bytes identical; object removed; bucket empty afterwards. |
+| Copy | Started in the owner's Terminal tab "R2 copy originals": 1178 JPEG files, 970 MB, largest 3.6 MB. Per object: PUT then HEAD, size and ETag(MD5) must match. At the time of this entry 100 objects were uploaded and verified with 0 failures; the run is not finished. Final result goes to MIGRATION_REPORT.md. |
+
+## 2026-11-27/28: Backend rebuilt on Neon + R2 (code), media pipeline, admin, SEO
+
+| Field | Detail |
+| --- | --- |
+| Added (lib) | site.ts, locations.ts, media.ts, property-types.ts, properties.ts, db.ts, security.ts, admin-auth.ts, email.ts, r2.ts, images.ts, validation.ts, revalidate.ts, client-image.ts |
+| Added (routes) | app/api/admin/{auth/request,auth/verify,auth/logout,me,properties,properties/[id],storage,enquiries,enquiries/[id]}, app/media/[...key], app/areas/[slug], app/admin/enquiries, app/admin/layout.tsx, app/icon.png, app/apple-icon.png |
+| Added (components) | media-image, property-card, admin-login, admin-toolbar |
+| Rewritten | lib/send-email.ts, components/property-directory.tsx, components/property-detail.tsx, app/properties/page.tsx, app/properties/[id]/page.tsx, app/page.tsx, app/areas/page.tsx, app/sitemap.ts, app/api/upload-image, app/api/delete-image, next.config.mjs, README.md, .env.example |
+| Patched | components/home-redesign.tsx, app/layout.tsx, components/header.tsx, components/footer.tsx, components/ai-assistant.tsx, app/contact/page.tsx, components/contact-form-section.tsx, app/admin/listings/page.tsx, app/add-property/page.tsx, app/globals.css |
+| Removed | lib/supabase.ts, lib/supabase-server.ts, components/featured-properties.tsx (unused), app/loading.tsx, app/properties/loading.tsx, dependency @supabase/supabase-js |
+| Dependencies | added @neondatabase/serverless, sharp, aws4fetch, server-only; next 14.2.16 to 14.2.35; pg stays dev-only for scripts |
+| Scripts | 02 import+compare, 03 R2 copy, 04 variants, 05 app schema, r2-client, save-secret-from-clipboard (R2 shape checks), sql/001_app_schema.sql |
+| Reason | Move the site off Supabase to Neon and R2, close the security findings, make pages fast and crawlable, add admin, enquiries, locations, social links |
+| Test result | tsc exit 0; production build exit 0; admin end-to-end 36/36; contact action checks pass; see QA_REPORT.md |
+| Known gaps | OPEN_ISSUES R1 to R20 (deployment, secret rotation, Facebook link, video upload, inbound email, Turnstile, CSP) |
+
+## 2026-11-28: Vercel environment prepared (owner pastes)
+
+| Field | Detail |
+| --- | --- |
+| Action | Claude cannot type secrets into web forms, so it prepared a minimal file outside the repo with only the 6 variables the running site needs, copied it to the clipboard, and opened the Vercel Environment Variables page. The owner pastes. |
+| Findings | Vercel team is on Hobby (non-commercial) and the project had no environment variables (OPEN_ISSUES R5). |

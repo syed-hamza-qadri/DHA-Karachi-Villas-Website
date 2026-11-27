@@ -64,18 +64,23 @@ Positioning: these rates are deliberately relationship-friendly and lower than a
 - Dedicated Services, List/Sell Property, DHA Areas, FAQ and Privacy pages now provide clear routes for buyers, tenants and owners without unverified business claims.
 - Homepage and area/buy/rent links now pass their query to the Property Directory; sell/list links preselect the listing purpose on the contact form.
 - Admin listing portal and add-property interface visually aligned with public theme.
-- Header, footer, responsive styling, light page transitions and a temporary “AI Assistant — Coming soon” floating button.
+- Header, footer, responsive styling, light page transitions and an interactive frontend DHA Assistant. It includes safe scripted guidance, quick routes, smooth message scrolling and a short typing state; it is not connected to an LLM, database or lead system yet.
 - Footer routes now include one Property Management page rather than duplicate buy/rent/DHA links.
 - Property-card red price colour softened; typography and contrast adjusted across major sections.
 - Mobile layout improvements and hidden gallery scrollbar.
 - Header now displays the refined current-identity logo only, with no title text or background.
 - Client logo approval document was created separately in `client-approval\DHA-Karachi-Villas-Logo-Approval-Options.docx`.
+- Owner-supplied residential content has been incorporated on Home, About, Services, Sell and Contact pages. Unsupported statements such as “100% recommendation”, “24/7 support”, automatic valuation and “full legal support” were removed rather than presented as facts.
+- SEO landing pages now exist for: `/houses-for-sale-dha-karachi`, `/dha-phase-6`, `/dha-phase-8`, `/luxury-houses-dha-karachi`, `/houses-for-rent-dha-karachi` and `/residential-plots-dha-karachi`.
+- `app/robots.ts` and `app/sitemap.ts` are implemented. Admin and Add Property URLs are blocked from indexing. The sitemap includes all stable public pages and guide articles; do not include dynamic property URLs until backend data is server-accessible and stable.
+- Global `RealEstateAgent` structured data is in `app/layout.tsx`, using owner-provided business name, phone, email, Bukhari Commercial address and DHA Phase 6/8 service area. Canonical host is currently `https://www.dhakv.com`, based on owner content; DNS and production redirects still need verification.
+- Contact page now has an explicit WhatsApp link and the approved number is consistently displayed as `+92 311 1468 222`.
 
 ### Current local behaviour
 
-- Local dev command: `pnpm dev -- --port 3002`
-- Local preview: `http://localhost:3002`
-- `pnpm exec tsc --noEmit` passed after the latest changes.
+- Local dev command: `pnpm dev` (port selected by Next; latest verified preview was `http://localhost:3000`).
+- `pnpm exec tsc --noEmit` passed after the latest SEO/content/menu changes.
+- Home, all six SEO landing pages, `robots.txt` and `sitemap.xml` returned HTTP 200 locally on 2026-11-16.
 - Missing public Supabase variables previously caused `supabaseUrl is required`. `lib\supabase.ts` now supplies safe local preview fallback values, so pages load but property results remain empty until a valid backend is configured. This is a preview safeguard, not the production backend solution.
 - Image upload/delete server routes now return a safe “not configured” response if Supabase server variables are absent, rather than crashing the production build. They still require full migration to R2 before launch.
 
@@ -125,6 +130,9 @@ The client must be able to add an optional video to each property detail page. T
 | Image APIs | `app\api\upload-image\route.ts`, `app\api\delete-image\route.ts` |
 | Property management | `app\property-management\page.tsx` |
 | Admin listings | `app\admin\listings\page.tsx` |
+| SEO landing page component/data | `components\seo-landing-page.tsx` |
+| SEO landing route wrappers | `app\houses-for-sale-dha-karachi`, `app\dha-phase-6`, `app\dha-phase-8`, `app\luxury-houses-dha-karachi`, `app\houses-for-rent-dha-karachi`, `app\residential-plots-dha-karachi` |
+| Crawl controls | `app\robots.ts`, `app\sitemap.ts` |
 
 ## Audit: important additions not yet built
 
@@ -134,16 +142,16 @@ Do not start all of these at once. They are the approved backlog, ordered by pra
 
 1. Backend migration, secure configuration, data/image migration and end-to-end testing.
 2. Verify every form, WhatsApp, call link, property search/filter, admin action and upload/delete operation with real test data.
-3. Add a dedicated “Sell Your Property / Request a Valuation” page. It needs a short owner lead form and a clear explanation of what happens next. Do not promise an automatic valuation.
-4. Add a privacy policy and concise form-consent text.
+3. Upgrade the current Sell page into a fully verified owner lead/valuation request flow after the final lead destination is approved. Do not promise an automatic valuation.
+4. Add concise form-consent text and confirm actual email/enquiry retention practice against the existing Privacy page.
 5. Add an embedded office map and “Get directions” action after the exact Google Maps location is confirmed.
 6. Add a real availability/status workflow: active, under offer, sold/rented, hidden/draft. Avoid stale listings.
 7. Add optional, fast property-detail video upload and playback using the media requirements above.
 
 ### SEO and trust growth
 
-1. DHA Phase guide pages only for phases where the client can maintain meaningful local content, beginning with the highest-priority areas such as Phase 5, 6, 7 and 8.
-2. Property-type landing pages: villas, houses, plots, apartments and commercial.
+1. Six core SEO landing pages are complete: houses for sale, Phase 6, Phase 8, luxury houses, houses for rent and residential plots. Add further Phase 5/7 or property-type pages only when the client can maintain unique, meaningful content.
+2. Add server-rendered individual property metadata, canonical URLs, `RealEstateListing`/appropriate property markup and dynamic sitemap URLs after the new backend is live. Current listing data is browser-fetched from Supabase, so it cannot reliably power search crawl data yet.
 3. Real, permissioned Google/Facebook reviews. Never invent testimonials or statistics.
 4. FAQ page/section for buyers, tenants and sellers. Link official DHA material only as an external reference, not as the agency’s policy.
 5. Team/agent profiles only after genuine names, roles, photos and consent are available.
@@ -164,6 +172,8 @@ Do not start all of these at once. They are the approved backlog, ordered by pra
 - Keep redirects from any old public URLs when migration/relaunch happens.
 - Test on narrow mobile, tablet and desktop before every significant delivery.
 - Maintain SEO titles/descriptions, structured data and image alt text when new pages are added.
+- GA4, Google Search Console and production DNS/HTTPS verification remain unimplemented because they require the owner’s account access and confirmed production deployment. Do not claim they are live.
+- For property videos, add `VideoObject` metadata only once the actual watch page, stable thumbnail and crawlable stream URL exist. Do not add placeholder video markup.
 - Do not claim “24/7 support”, “legal support”, “market valuation”, “secure transactions” or “100% recommendation” unless the client verifies those claims. Current copy containing these claims should be reviewed during final content approval.
 
 ## Coordination protocol
@@ -176,6 +186,14 @@ Do not start all of these at once. They are the approved backlog, ordered by pra
 6. Add exact files changed, test results and remaining concern to the work log.
 7. Challenge assumptions constructively. A challenge must include evidence, impact and a practical alternative. Record accepted/rejected decisions.
 
+## Backend migration status (updated 28 November 2026)
+
+Proof of work and review checklists: `shared\claude-deliverables\` (start with `STATUS.md`).
+
+The site now reads **Neon PostgreSQL** (data) and **Cloudflare R2** (images; videos later) only. Supabase is no longer referenced by the code and remains an untouched rollback source for at least 14 days after verified go-live. Backup, Neon comparison, R2 verification, admin end-to-end tests and the production build are recorded with evidence in the deliverables. **Not yet deployed**: the next step is a Vercel preview with the new environment variables, then QA, then merge. Data layer: `lib/db.ts`, `lib/properties.ts`; media: `lib/media.ts`, `app/media/[...key]`; admin auth: `lib/admin-auth.ts` (email code, roles); enquiries: `lib/send-email.ts`. Locations (client's DHA and Clifton list) live in `lib/locations.ts`; social links and business details in `lib/site.ts`.
+
+Property IDs are free text with mixed formats; keep them as text. Listings keep their original free-text location; `area_slug` is derived.
+
 ## Immediate recommended next move
 
-Do not start the “missing sections” backlog yet, as requested. First finish the larger work: choose the target backend, take a database/storage backup/export, map the old property and image data, then migrate and verify. Once live data is reliable, implement the Sell/Valuation page and foundational legal/contact additions.
+Backend, storage, admin and enquiry flow are implemented and verified locally. Next: Vercel preview deployment with environment variables, live QA (including phones), final delta backup, merge, 14-day rollback window, secret rotation. Then individual video upload, inbound email, Turnstile, CSP, the live AI assistant and the Next.js upgrade.

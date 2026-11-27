@@ -1,0 +1,73 @@
+# QA_REPORT
+
+Last updated 2026-11-27/28. Everything below was actually run on this machine against the **production build** (`next build` + `next start`) connected to the real Neon database and the real R2 bucket, unless marked otherwise. Nothing has been deployed to Vercel yet, so "live" checks are still to do (see OPEN_ISSUES R1).
+
+## Build and types
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript | `pnpm exec tsc --noEmit` | exit 0 |
+| Production build with type errors now blocking (`ignoreBuildErrors` was true, now false) | `pnpm build` | exit 0; 128 static pages; all 70 property pages and 27 area pages pre-rendered; First Load JS shared 87.3 kB (home 107 kB, /properties 101 kB, property page 102 kB) |
+| Next.js security patch | `pnpm add next@14.2.35` | installed (was 14.2.16) |
+
+## Data and media
+
+| Check | Result |
+| --- | --- |
+| Neon vs backup, all 70 rows x 20 columns | 0 mismatches (re-run after the additive migration: still 0) |
+| R2 originals vs backup (size and MD5 per object, listing equals expected) | 1178/1178 PASS, run twice (copy, then independent `--verify`) |
+| Image variants | 3534 created (3 per image), 0 failures, listing = 3534, 239 MB, average 69 KB |
+| Every property image reference has all three variants | 1036 references, 0 missing, 0 unmapped, 0 keys the media route would reject |
+| `/media` route | 200 with immutable cache headers; 206 for range requests (video-ready); path traversal and unknown prefixes return 404 |
+| Image weight | typical 960 px variant about 69 KB versus about 860 KB original |
+
+## Public pages (production server)
+
+| Route | Result |
+| --- | --- |
+| `/`, `/properties`, `/properties/[id]`, `/areas`, `/areas/[slug]` (checked dha-phase-5, dha-phase-7-extension, clifton, dha-phase-8-zone-b), `/dha-phase-6`, `/contact`, `/guides`, `/sitemap.xml`, `/robots.txt` | 200 |
+| `/admin/listings`, `/add-property`, `/admin/enquiries` | 200 and show the email-code sign-in (screenshot reviewed) |
+| Unknown property id, unknown area, hidden draft, deleted property | real HTTP 404 (soft-404 fixed by removing loading.tsx) |
+| `/properties` | cached (x-nextjs-cache HIT), 276 KB HTML, 21 KB gzip, served in about 70 ms locally |
+| Property page SEO | unique title (no duplicated "for sale"), description, canonical, Open Graph image, RealEstateListing and BreadcrumbList JSON-LD |
+| Area pages | 27 pages generated; empty areas are noindex and omitted from the sitemap |
+| Security headers | X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, HSTS present; X-Powered-By removed |
+| Visual check (Edge headless screenshots) | desktop property detail, area page and admin sign-in reviewed and correct. **Mobile not verified**: headless Edge enforces a minimum window width, so phone layouts still need a real device or Vercel preview check |
+
+## Admin backend end-to-end (36 checks, all PASS)
+
+Script exercised: unauthenticated access (401 on list, upload, delete-image); wrong code (401); cross-site request (403); owner sign-in; cookie is HttpOnly and SameSite=Strict; code replay refused; storage meter (1.268 GB of 10 GB); invalid property (400); create (201); duplicate id (409); area auto-detected from location; hidden draft is not public; image upload creates three variants served by /media; fake image renamed .jpg rejected (400); 5 MB file rejected (400); publish with image; page uses srcset and JSON-LD; area page lists the property; editor can sign in and update but gets 403 on delete; owner delete returns 200 and frees 3 R2 objects; deleted image 404; deleted page 404; media accounting rows removed; meter returns to its starting value; logout revokes the session; 7 audit-log entries. All test data was removed afterwards (properties, users, sessions, uploaded objects).
+
+On-demand refresh: after a listing is created, `/properties`, the property page and its area page update immediately (MISS then HIT with the new data). The sitemap refreshes within 10 minutes (revalidate = 600).
+
+## Contact form (server action, production server)
+
+| Check | Result |
+| --- | --- |
+| Valid enquiry | success; row saved in `enquiries` (consent true, status new) |
+| Honeypot filled | silent success to the bot, nothing stored |
+| Invalid email | rejected with message |
+| `<script>` and `<img onerror>` in name and message | stored as inert text; email templates escape HTML |
+| Rate limit | 8 rapid requests from one IP: 4 blocked (limit 6 per hour per IP, 4 per hour per email) |
+| Email sending | Resend accepted a message from noreply@dhakv.com (domain verified; send and receive enabled) |
+
+**Incident:** the contact-form test also sent real notification emails to the business inbox (about 6, subject "New enquiry from ..."), because the default recipient is the business address. They are harmless test content and can be deleted. Future tests set ENQUIRY_TO_EMAIL to a test address.
+
+## Security checks
+
+| Check | Result |
+| --- | --- |
+| Old hard-coded admin password and old Resend key in current source | 0 occurrences (README also cleaned). They remain in Git **history**; both must stay revoked/changed |
+| Credentials in tracked or untracked files | 0 (.env.local is git-ignored) |
+| Server secrets in the browser bundle (.next/static) | 0 |
+| Public key used for data access | no; Supabase client removed; all reads and writes are server-side |
+| Admin and upload/delete routes | session required, same-origin check, role check (owner-only delete), rate limits, audit log |
+| Dependency audit | not re-run; Next 14 line is out of support (OPEN_ISSUES R6) |
+
+## Final re-run on the last build (2026-11-28)
+
+After the last code changes (all-or-nothing image upload cleanup, silent honeypot) the production build was rebuilt (exit 0) and both suites were re-run with ENQUIRY_TO_EMAIL pointed at Resend's test inbox: admin end-to-end **36/36**, 0 leftover media rows; contact action: valid saved, honeypot returns success but stores nothing (rows 1 to 1), invalid email rejected, injection stored as inert text, rate limit blocked 4 of 8. Final state check: 70 properties, 0 test properties, 0 enquiries, 0 sessions, 1 admin user (owner), 4712 media rows = 4712 R2 objects (1178 originals + 3534 variants + 0 uploads), 1,267,570,765 bytes; Neon vs backup compare re-run: 0 mismatches.
+
+## Not tested yet
+
+Live Vercel preview and production (env vars not set there yet); real phone layouts; WhatsApp and phone links on a phone (links are plain wa.me and tel: anchors); admin add/edit through the browser UI forms (the API behind them is tested; the form patches compile but were not clicked); email receipt in a real inbox; video upload (not built); inbound email (not built); Turnstile and CSP (not built).

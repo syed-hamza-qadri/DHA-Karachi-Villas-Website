@@ -1,44 +1,32 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { getSupabaseServer } from "@/lib/supabase-server"
+import { NextResponse } from "next/server"
+import { authorize, logAudit } from "@/lib/admin-auth"
+import { ImageError, storeUploadedImage } from "@/lib/images"
+import { imageUrl } from "@/lib/media"
+import { r2Configured } from "@/lib/r2"
+import { rateLimit } from "@/lib/security"
 
-export async function POST(request: NextRequest) {
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+export const maxDuration = 30
+const noStore = { "Cache-Control": "no-store" }
+
+// Admin-only. Stores a validated image in R2 (480/960/1600 WebP variants) and returns the reference to save on the property.
+export async function POST(req: Request) {
+  const auth = await authorize(req)
+  if ("response" in auth) return auth.response
+  if (!r2Configured()) return NextResponse.json({ error: "Image storage is not configured" }, { status: 503, headers: noStore })
+  if (!(await rateLimit("upload", auth.session.email, 120, 3600))) return NextResponse.json({ error: "Too many uploads. Please wait a few minutes." }, { status: 429, headers: noStore })
+
+  const form = await req.formData().catch(() => null)
+  const file = form?.get("file")
+  if (!(file instanceof File)) return NextResponse.json({ error: "No file provided" }, { status: 400, headers: noStore })
   try {
-    const supabaseServer = getSupabaseServer()
-    if (!supabaseServer) return NextResponse.json({ error: "Image storage is not configured" }, { status: 503 })
-
-    const formData = await request.formData()
-    const file = formData.get("file") as File
-
-    if (!file) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 })
-    }
-
-    // Generate unique filename
-    const fileExt = file.name.split(".").pop()
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-    const filePath = `property-images/${fileName}`
-
-    // Convert file to buffer
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-
-    // Upload to Supabase Storage
-    const { data, error } = await supabaseServer.storage.from("property-images").upload(filePath, buffer, {
-      contentType: file.type,
-      upsert: false,
-    })
-
-    if (error) {
-      console.error("Upload error:", error)
-      return NextResponse.json({ error: "Upload failed" }, { status: 500 })
-    }
-
-    // Get public URL
-    const { data: urlData } = supabaseServer.storage.from("property-images").getPublicUrl(filePath)
-
-    return NextResponse.json({ url: urlData.publicUrl })
-  } catch (error) {
-    console.error("Server error:", error)
-    return NextResponse.json({ error: "Server error" }, { status: 500 })
+    const { ref, bytes } = await storeUploadedImage(Buffer.from(await file.arrayBuffer()))
+    await logAudit(auth.session.email, "upload-image", "media", ref, { bytes })
+    return NextResponse.json({ url: ref, preview: imageUrl(ref, true) }, { headers: noStore })
+  } catch (e) {
+    if (e instanceof ImageError) return NextResponse.json({ error: e.message }, { status: 400, headers: noStore })
+    console.error("upload failed", e)
+    return NextResponse.json({ error: "Upload failed" }, { status: 500, headers: noStore })
   }
 }

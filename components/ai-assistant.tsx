@@ -3,11 +3,14 @@
 import Link from "next/link"
 import { BotMessageSquare, MessageCircle, RotateCcw, Send, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { areaHref, areas } from "@/lib/locations"
+import { site } from "@/lib/site"
 
 type ChatMessage = {
   role: "assistant" | "visitor"
   text: string
   action?: { href: string; label: string }
+  actions?: { href: string; label: string }[]
 }
 
 const openingMessage: ChatMessage = {
@@ -15,10 +18,27 @@ const openingMessage: ChatMessage = {
   text: "Assalam o Alaikum. I can help you explore DHA Karachi properties, start a listing enquiry or connect you with the team. Current availability is always confirmed by a person.",
 }
 
-const quickReplies = ["Find a property", "List my property", "Request a viewing", "Property management"]
+const quickReplies = ["Find a property", "List my property", "Request a viewing", "Property management", "Follow us"]
 
 function responseFor(message: string): ChatMessage {
   const value = message.toLowerCase()
+
+  if (/(insta|facebook|\bfb\b|social|follow|whatsapp|\bwa\b)/.test(value)) return {
+    role: "assistant",
+    text: "You can follow DHA Karachi Villas on Instagram and Facebook, or message the team directly on WhatsApp (" + site.phoneDisplay + ").",
+    actions: [
+      { href: site.social.instagram, label: "Instagram" },
+      { href: site.social.facebook, label: "Facebook" },
+      { href: site.social.whatsapp, label: "WhatsApp" },
+    ],
+  }
+
+  const area = [...areas].sort((a, b) => b.name.length - a.name.length).find((a) => value.includes(a.name.toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " ")))
+  if (area) return {
+    role: "assistant",
+    text: "Here are the current listings in " + area.name + ". Availability and pricing are always confirmed by the team.",
+    action: { href: areaHref(area.slug), label: "View " + area.name + " listings" },
+  }
 
   if (value.includes("list") || value.includes("sell") || value.includes("rent out")) return {
     role: "assistant",
@@ -95,7 +115,7 @@ export function AiAssistant() {
   return <aside className={`catalog-ai${open ? " is-open" : ""}`} aria-label="DHA Assistant">
     {open ? <div className="catalog-ai-panel" role="dialog" aria-modal="false" aria-labelledby="catalog-ai-title">
       <header className="catalog-ai-panel-header"><div className="catalog-ai-avatar"><BotMessageSquare size={19} /></div><div><strong id="catalog-ai-title">DHA Assistant</strong></div><button type="button" onClick={() => setOpen(false)} aria-label="Close DHA Assistant"><X size={18} /></button></header>
-      <div className="catalog-ai-messages" ref={messagesRef} aria-live="polite">{messages.map((message, index) => <div className={`catalog-ai-message ${message.role}`} key={`${message.role}-${index}`}><p>{message.text}</p>{message.action ? <Link href={message.action.href} onClick={() => setOpen(false)}>{message.action.label}</Link> : null}</div>)}{isTyping ? <div className="catalog-ai-typing" role="status" aria-label="DHA Assistant is typing"><i /><i /><i /></div> : null}</div>
+      <div className="catalog-ai-messages" ref={messagesRef} aria-live="polite">{messages.map((message, index) => <div className={`catalog-ai-message ${message.role}`} key={`${message.role}-${index}`}><p>{message.text}</p>{message.action ? <Link href={message.action.href} onClick={() => setOpen(false)}>{message.action.label}</Link> : null}{message.actions?.map((a) => <a key={a.href} href={a.href} target="_blank" rel="noopener noreferrer">{a.label}</a>)}</div>)}{isTyping ? <div className="catalog-ai-typing" role="status" aria-label="DHA Assistant is typing"><i /><i /><i /></div> : null}</div>
       <div className="catalog-ai-quick" aria-label="Quick questions">{quickReplies.map((reply) => <button type="button" key={reply} onClick={() => submit(reply)} disabled={isTyping}>{reply}</button>)}</div>
       <form className="catalog-ai-composer" onSubmit={(event) => { event.preventDefault(); submit() }}><input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={isTyping ? "DHA Assistant is typing..." : "Type your question"} aria-label="Ask DHA Assistant" disabled={isTyping} /><button type="submit" aria-label="Send message" disabled={isTyping}><Send size={17} /></button></form>
       <button type="button" className="catalog-ai-reset" onClick={reset}><RotateCcw size={13} />Start over</button>

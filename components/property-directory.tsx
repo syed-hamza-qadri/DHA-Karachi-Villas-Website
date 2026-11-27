@@ -1,43 +1,46 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { Bath, BedDouble, MapPin, Maximize2, Search } from "lucide-react"
-import { formatPrice, mapPropertyRecord, supabase, type Property } from "@/lib/supabase"
+import { Search } from "lucide-react"
+import { PropertyCard } from "@/components/property-card"
+import { areaAndDescendants, areas, getArea } from "@/lib/locations"
+import type { Property } from "@/lib/property-types"
 
-export function PropertyDirectory() {
-  const [items, setItems] = useState<Property[]>([])
-  const [loading, setLoading] = useState(true)
+export function AreaOptions() {
+  return <>
+    <optgroup label="DHA Karachi">
+      {areas.filter((a) => a.group === "dha").map((a) => <option key={a.slug} value={a.slug}>{a.parent ? ` ${a.name}` : a.name}</option>)}
+    </optgroup>
+    <optgroup label="Clifton">
+      {areas.filter((a) => a.group === "clifton").map((a) => <option key={a.slug} value={a.slug}>{a.parent ? ` ${a.name}` : a.name}</option>)}
+    </optgroup>
+  </>
+}
+
+// Properties are rendered on the server (fast first paint and crawlable). Filtering happens in the browser.
+export function PropertyDirectory({ initialProperties }: { initialProperties: Property[] }) {
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("")
+  const [area, setArea] = useState("")
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search)
-    const requestedStatus = searchParams.get("status")
-    const requestedSearch = searchParams.get("search") || searchParams.get("area") || ""
-    setQuery(requestedSearch)
+    const p = new URLSearchParams(window.location.search)
+    const requestedStatus = p.get("status")
+    const requestedArea = p.get("area") || ""
     setStatus(requestedStatus === "for-sale" ? "For Sale" : requestedStatus === "for-rent" ? "For Rent" : "")
+    if (getArea(requestedArea)) { setArea(requestedArea); setQuery(p.get("search") || "") }
+    else setQuery(p.get("search") || requestedArea)
   }, [])
 
-  useEffect(() => {
-    let active = true
-
-    void (async () => {
-      try {
-        const { data } = await supabase.from("properties").select("*").order("created_at", { ascending: false })
-        if (active && data) setItems(data.map((item) => mapPropertyRecord(item as Record<string, unknown>)))
-      } finally {
-        if (active) setLoading(false)
-      }
-    })()
-
-    return () => { active = false }
-  }, [])
-
-  const filtered = useMemo(() => items.filter((item) => {
-    const matchesQuery = !query || `${item.title} ${item.location} ${item.type}`.toLowerCase().includes(query.toLowerCase())
-    return matchesQuery && (!status || item.status === status)
-  }), [items, query, status])
+  const filtered = useMemo(() => {
+    const inArea = area ? new Set(areaAndDescendants(area)) : null
+    const q = query.trim().toLowerCase()
+    return initialProperties.filter((item) => {
+      if (status && item.status !== status) return false
+      if (inArea && !(item.areaSlug && inArea.has(item.areaSlug))) return false
+      return !q || `${item.title} ${item.location} ${item.type}`.toLowerCase().includes(q)
+    })
+  }, [initialProperties, query, status, area])
 
   return (
     <div className="catalog-page">
@@ -54,51 +57,34 @@ export function PropertyDirectory() {
           <div className="catalog-directory-filter">
             <label>
               <Search size={17} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search area or property" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search area or property" aria-label="Search properties" />
             </label>
-            <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            <select value={area} onChange={(event) => setArea(event.target.value)} aria-label="Area">
+              <option value="">All areas</option>
+              <AreaOptions />
+            </select>
+            <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Buy or rent">
               <option value="">Buy or rent</option>
               <option>For Sale</option>
               <option>For Rent</option>
             </select>
-            <button type="button" onClick={() => { setQuery(""); setStatus("") }}>Clear filters</button>
+            <button type="button" onClick={() => { setQuery(""); setStatus(""); setArea("") }}>Clear filters</button>
           </div>
 
           <div className="catalog-results-title">
-            <strong>{loading ? "Loading listings" : `${filtered.length} listings found`}</strong>
+            <strong>{filtered.length} listings found</strong>
             <span>Availability is confirmed by the team.</span>
           </div>
 
-          {loading ? (
+          {filtered.length ? (
             <div className="catalog-property-grid">
-              {[1, 2, 3].map((id) => <div className="catalog-property-card catalog-skeleton" key={id}><div className="catalog-property-image" /><div className="catalog-card-body"><span /><span /><span /></div></div>)}
-            </div>
-          ) : filtered.length ? (
-            <div className="catalog-property-grid">
-              {filtered.map((property, index) => (
-                <Link href={`/properties/${encodeURIComponent(property.id)}`} className="catalog-property-card" key={property.id} style={{ animationDelay: `${index * 75}ms` }}>
-                  <div className="catalog-property-image">
-                    <img src={property.images?.[0] || property.image || "/placeholder.svg"} alt={property.title} />
-                    <span className="catalog-badge">{property.status}</span>
-                  </div>
-                  <div className="catalog-card-body">
-                    <div className="catalog-price">PKR {formatPrice(property.price)}</div>
-                    <h2>{property.title}</h2>
-                    <p className="catalog-location"><MapPin size={15} />{property.location}</p>
-                    <div className="catalog-stats">
-                      {property.bedrooms ? <span><BedDouble size={14} />{property.bedrooms} bed</span> : null}
-                      {property.bathrooms ? <span><Bath size={14} />{property.bathrooms} bath</span> : null}
-                      {property.area || property.buildingSize ? <span><Maximize2 size={14} />{property.area || property.buildingSize}</span> : null}
-                    </div>
-                  </div>
-                </Link>
-              ))}
+              {filtered.map((property, index) => <PropertyCard property={property} index={index} priority={index < 3} key={property.id} />)}
             </div>
           ) : (
             <div className="catalog-empty">
               <Search size={22} />
-              <strong>Listings are being refreshed.</strong>
-              <span>Call or WhatsApp the team for the latest options.</span>
+              <strong>No listings match these filters.</strong>
+              <span>Try clearing the filters, or call or WhatsApp the team for the latest options.</span>
             </div>
           )}
         </div>

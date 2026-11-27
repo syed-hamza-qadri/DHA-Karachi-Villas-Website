@@ -21,6 +21,7 @@ export function ContactFormSection() {
     propertyType: "",
     customPropertyType: "",
     message: "",
+    website: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -63,6 +64,7 @@ export function ContactFormSection() {
           propertyType: "",
           customPropertyType: "",
           message: "",
+          website: "",
         })
       } else {
         toast({
@@ -113,6 +115,8 @@ export function ContactFormSection() {
             </CardHeader>
             <CardContent className="flex-1 flex flex-col p-8 pt-0">
               <form onSubmit={handleSubmit} className="space-y-8 flex-1 flex flex-col">
+                {/* Honeypot: hidden from people, filled by bots */}
+                <input type="text" name="website" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <Label htmlFor="name" className="text-slate-700 font-semibold mb-3 block">

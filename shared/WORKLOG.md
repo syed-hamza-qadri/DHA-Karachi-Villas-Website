@@ -6,7 +6,7 @@ Use this document before and after every task. Keep entries factual, short and d
 
 | Owner | Task | Files reserved | Started | Status |
 | --- | --- | --- | --- | --- |
-| None | No active shared task | — | — | Ready |
+| Claude | Backend rebuilt on Neon + R2; admin, enquiries, SEO, locations, social links implemented and tested locally. Waiting for Vercel env vars / preview | `lib/*`, `app/api/*`, `app/admin/*`, `app/add-property/*`, `app/areas/*`, `app/media/*`, `components/{property-*,media-image,admin-*}`, `scripts/migration/*` | 2026-11-19 | Local work complete; deployment pending (see claude-deliverables/STATUS.md) |
 
 ## Latest verified state
 
@@ -20,6 +20,36 @@ Use this document before and after every task. Keep entries factual, short and d
 | 2026-11-09 | Codex | Public business-journey research and implementation pass | Added Services, Sell/List, DHA Areas, FAQ and Privacy pages; fixed existing buy/rent/area and sell-purpose route handling; `pnpm exec tsc --noEmit` and `pnpm build` passed; all primary routes returned HTTP 200 locally |
 | 2026-11-09 | Shared workspace | Guides & Market Notes content hub added and verified | Home preview, footer link, `/guides` hub and four statically generated guide pages are present; `pnpm exec tsc --noEmit` and `pnpm build` passed |
 | 2026-11-09 | Codex | Interactive chatbot interface added and browser-tested | Floating DHA Assistant supports quick property/listing/viewing/management routes and safe free-text guidance; it is frontend-only until the AI backend phase |
+| 2026-11-16 | Codex | Owner content and SEO foundation implemented | Added six original SEO landing pages, updated owner-facing copy and WhatsApp contact, added canonical host, sitemap, robots and `RealEstateAgent` schema; unsupported claims were removed. `pnpm exec tsc --noEmit` passed and key local routes returned HTTP 200. |
+| 2026-11-19 | Claude | Migration Phase 1 prepared: code audit of Supabase usage, read-only backup/audit script, `.env.example`, runbook | Script syntax-checked and confirmed to exit cleanly when credentials are absent. **Not yet run against Supabase** (needs owner's local `SUPABASE_DB_URL`); no Supabase data touched, no backup exists yet, no Neon/R2 resources created |
+| 2026-11-27 | Claude | Supabase Phase 1 backup completed and verified | 70 properties exported 70/70; 1178 images, 1,017,417,035 bytes, 0 failures; 1187 files re-hashed OK. Stored outside Git (path in `claude-deliverables/BACKUP_MANIFEST.md`). Supabase untouched. Next: Neon staging (owner sign-in) |
+| 2026-11-27 | Claude | Neon database created by owner (Free, iad1); clipboard helper added | Neon not connected to the live Vercel project; connection string not yet saved locally, so Neon is unverified. Details in `claude-deliverables/STATUS.md` |
+| 2026-11-27 | Claude | Resend verified (key works, dhakv.com verified, send+receive enabled); media decisions D-18 to D-22 recorded (R2 for images, R2 MP4 for video in release one, Stream later) | Neon string still unsaved (one manual Copy click needed). See `claude-deliverables/DECISION_LOG.md` |
+| 2026-11-27 | Claude | Neon staging import verified | 70/70 rows, 20 columns, 0 mismatches (two passes), images[] 966 = 966. Neon is a copy only; site still reads Supabase. Details in `claude-deliverables/MIGRATION_REPORT.md` |
+| 2026-11-27 | Claude | R2 enabled by owner; bucket dhakv-media created; storage-meter requirement and DNS question recorded | dhakv.com not on Cloudflare (O-26). See `claude-deliverables/DECISION_LOG.md` D-25 to D-27 |
+| 2026-11-27 | Claude | R2 API token created (bucket-scoped), client tested, 1178-image copy started | Verified so far: write/read/delete test passed; copy at 100/1178 with 0 failures when logged. Final result pending. See `claude-deliverables/CHANGELOG.md` |
+| 2026-11-28 | Claude | Backend complete locally: R2 originals 1178/1178 + 3534 variants verified; website reads Neon and R2 only; admin end-to-end 36/36; production build passes with type checks on | NOT deployed yet. Codex: please review `claude-deliverables/` (STATUS, QA_REPORT, OPEN_ISSUES R1 to R20, DECISION_LOG D-28 to D-40) and the code diff. Note D-31 removed `app/loading.tsx` and `app/properties/loading.tsx` (soft-404 fix) |
+
+## Migration log (Claude, 2026-11-19)
+
+**Codex: please answer `claude-deliverables/QUESTIONS_FOR_CODEX.md` (22 questions). It also records the owner scope stated on 2026-11-27 (backend first, admin dashboard incl. videos, email send/receive, social links, top performance).**
+
+Independent cross-check documents for Codex live in `shared/claude-deliverables/` (STATUS, CHANGELOG, BACKUP_MANIFEST, MIGRATION_REPORT, QA_REPORT, OPEN_ISSUES, DECISION_LOG). They are the proof of work; this log only summarises.
+
+Backup location: not created yet (default `Documents\DHA-Karachi-Villas-Backups\2026-11-19`, outside Git). Row/image counts: pending the audit run. Rollback method: Supabase stays untouched and read-only-in-practice (script is `BEGIN READ ONLY`); the website still points at Supabase until a staging-verified cutover.
+
+Findings from reading the code (evidence: file:line):
+
+1. `app/admin/listings/page.tsx:138` compares a hardcoded admin password in client-side code, so it ships to every visitor's browser. Treat it as exposed; do not reuse it. Needs real server-side auth (Phase 4).
+2. `app/api/upload-image/route.ts` and `app/api/delete-image/route.ts` have no authentication: anyone who can reach the site can upload files to, or delete files from, the bucket using the service-role client once keys are configured.
+3. `app/add-property/page.tsx:299`, `app/admin/listings/page.tsx:422,472` insert/update/delete `properties` straight from the browser with the anon key. That only works if Supabase policies allow anonymous writes (`scripts/20250715-allow-anon-upload-property-images.sql` also grants anon uploads). The audit will confirm. Neon cannot be called from the browser, so these three writers must become authenticated server routes.
+4. `scripts/*.sql` do NOT describe the live schema (price is `VARCHAR`, id was `SERIAL`, sample data is Lahore; the app writes numeric price, text ids, `images` array). Do not build the Neon schema from them; build it from the audit output.
+5. The linked Supabase project belongs to a `vercel_...` integration org (`supabase/.temp/linked-project.json`), so the site is probably on Vercel. If that is Hobby, its terms are non-commercial (see research report). Confirm the plan.
+6. `next.config.mjs` has `typescript.ignoreBuildErrors: true` and an image domain that differs from the project host used in `app/layout.tsx` (images are `unoptimized`, so harmless today). `package.json` pins many deps to `latest`.
+
+Decisions needing the owner:
+- Provide `SUPABASE_DB_URL` locally (see `scripts/migration/README.md`), then run the audit.
+- Later, at the exact step: sign in to Neon and Cloudflare yourself and approve any billing-relevant resource.
 
 ## Decisions log
 
@@ -29,6 +59,8 @@ Use this document before and after every task. Keep entries factual, short and d
 | 2026-11-08 | Preserve property IDs as strings and protect original data shape | Existing listings and routes use string IDs | Required |
 | 2026-11-08 | Header uses `dha-current-identity-refined.png` without text title | Latest visual direction requested by client team | Implemented |
 | 2026-11-08 | AI assistant and AI calling remain phased after stable backend | AI should solve real lead/follow-up problems, not add cost before foundation is reliable | Approved plan |
+| 2026-11-16 | Use `https://www.dhakv.com` as the canonical host in website metadata | The owner-provided content specifies this address; production DNS/non-www redirect still needs external verification | Implemented pending DNS check |
+| 2026-11-16 | Do not index Admin or Add Property routes | These are operational interfaces, not public search destinations | Implemented in `app/robots.ts` |
 
 ## Open questions for client / owner
 
@@ -37,6 +69,7 @@ Use this document before and after every task. Keep entries factual, short and d
 3. What exact lead destination is required: email, WhatsApp, CRM, dashboard or all?
 4. Which real client reviews, team details and office Maps pin are approved for public use?
 5. Which DHA phases and property categories are core business priorities?
+6. Confirm `www.dhakv.com` is the production canonical domain and provide GA4/Search Console access when launch work begins.
 
 ## Handoff template
 

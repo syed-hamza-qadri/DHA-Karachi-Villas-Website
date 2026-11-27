@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   ArrowRight,
@@ -25,13 +25,18 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react"
-import { formatPrice, mapPropertyRecord, supabase, type Property } from "@/lib/supabase"
+import { MediaImage } from "@/components/media-image"
+import { AreaOptions } from "@/components/property-directory"
+import { areaHref } from "@/lib/locations"
+import { PLACEHOLDER_IMAGE } from "@/lib/media"
+import { formatPrice, type Property } from "@/lib/property-types"
+import { site } from "@/lib/site"
 
 const localities = [
-  { name: "DHA", text: "Explore the area", image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=85" },
-  { name: "Clifton", text: "Explore the area", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85" },
-  { name: "PECHS", text: "Explore the area", image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=900&q=85" },
-  { name: "Gulshan", text: "Explore the area", image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=85" },
+  { name: "DHA Phase 6", slug: "dha-phase-6", text: "Explore the area", image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=80" },
+  { name: "DHA Phase 8", slug: "dha-phase-8", text: "Explore the area", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" },
+  { name: "DHA Phase 5", slug: "dha-phase-5", text: "Explore the area", image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=900&q=80" },
+  { name: "Clifton", slug: "clifton", text: "Explore the area", image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=80" },
 ]
 
 const pathways = {
@@ -61,12 +66,12 @@ const pathways = {
 type Pathway = keyof typeof pathways
 
 function ListingCard({ property, index }: { property: Property; index: number }) {
-  const image = property.images?.[0] || property.image || "/placeholder.svg"
+  const image = property.images?.[0] || property.image || PLACEHOLDER_IMAGE
 
   return (
     <Link href={`/properties/${encodeURIComponent(property.id)}`} className="catalog-property-card" style={{ animationDelay: `${index * 90}ms` }}>
       <div className="catalog-property-image">
-        <img src={image} alt={property.title} />
+        <MediaImage src={image} alt={`${property.title} in ${property.location}`} priority={index === 0} />
         <span className="catalog-badge">{property.status}</span>
         <span className="catalog-review"><BadgeCheck size={14} /> Review ready</span>
       </div>
@@ -84,50 +89,16 @@ function ListingCard({ property, index }: { property: Property; index: number })
   )
 }
 
-function ListingSkeleton() {
-  return (
-    <article className="catalog-property-card catalog-skeleton" aria-label="Loading property">
-      <div className="catalog-property-image" />
-      <div className="catalog-card-body"><span /><span /><span /></div>
-    </article>
-  )
-}
-
-export function HomeRedesign() {
+export function HomeRedesign({ initialProperties }: { initialProperties: Property[] }) {
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [purpose, setPurpose] = useState("")
   const [area, setArea] = useState("")
-  const [properties, setProperties] = useState<Property[]>([])
-  const [loading, setLoading] = useState(true)
+  const properties = initialProperties
   const [selectedPath, setSelectedPath] = useState<Pathway>("buy")
   const selected = useMemo(() => pathways[selectedPath], [selectedPath])
   const SelectedIcon = selected.icon
 
-  useEffect(() => {
-    let active = true
-    const loadingTimeout = window.setTimeout(() => {
-      if (active) setLoading(false)
-    }, 4500)
-
-    async function loadProperties() {
-      try {
-        const { data, error } = await supabase.from("properties").select("*").order("created_at", { ascending: false }).limit(3)
-        if (error) throw error
-        if (active) setProperties((data ?? []).map((row) => mapPropertyRecord(row as Record<string, unknown>)))
-      } catch {
-        if (active) setProperties([])
-      } finally {
-        window.clearTimeout(loadingTimeout)
-        if (active) setLoading(false)
-      }
-    }
-    loadProperties()
-    return () => {
-      active = false
-      window.clearTimeout(loadingTimeout)
-    }
-  }, [])
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -146,12 +117,12 @@ export function HomeRedesign() {
         <div className="catalog-shell catalog-hero-layout">
           <div className="catalog-hero-copy">
             <p className="catalog-hero-label"><span />DHA KARACHI VILLAS</p>
-            <h1>Buy property in <em>DHA Karachi.</em></h1>
-            <p className="catalog-hero-intro">Explore DHA villas, plots, homes for sale and rental options with a team that knows the local market.</p>
+            <h1>Luxury homes in <em>DHA Karachi.</em></h1>
+            <p className="catalog-hero-intro">Discover houses, villas and residential properties for sale and rent, with local guidance in DHA Phase 6 and Phase 8.</p>
             <form className="catalog-search" onSubmit={submitSearch}>
               <label><span>Search</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Area, property type or keyword" /></label>
               <label><span>I want to</span><select value={purpose} onChange={(event) => setPurpose(event.target.value)}><option value="">Buy or rent</option><option value="for-sale">Buy</option><option value="for-rent">Rent</option></select></label>
-              <label><span>Area</span><select value={area} onChange={(event) => setArea(event.target.value)}><option value="">All DHA Karachi</option><option>DHA Phase 6</option><option>DHA Phase 5</option><option>Clifton</option><option>PECHS</option><option>Gulshan</option></select></label>
+              <label><span>Area</span><select value={area} onChange={(event) => setArea(event.target.value)}><option value="">All DHA Karachi</option><AreaOptions /></select></label>
               <button type="submit"><Search size={18} />Search</button>
             </form>
             <div className="catalog-hero-links"><Link href="/properties?status=for-sale">Homes for sale <ArrowUpRight size={15} /></Link><Link href="/properties?status=for-rent">Homes for rent <ArrowUpRight size={15} /></Link></div>
@@ -159,22 +130,22 @@ export function HomeRedesign() {
           <aside className="catalog-hero-aside">
             <p>WHY CHOOSE DHA KARACHI VILLAS</p>
             <h2>Managing your space.</h2>
-            <ul><li><CircleCheck size={17} />Luxury villas, plots and investment options</li><li><CircleCheck size={17} />Houses for sale and rent in DHA Karachi</li><li><CircleCheck size={17} />Premium real estate solutions in DHA</li></ul>
+            <ul><li><CircleCheck size={17} />Luxury villas and residential plots</li><li><CircleCheck size={17} />Houses for sale and rent in DHA Karachi</li><li><CircleCheck size={17} />DHA Phase 6 and Phase 8 guidance</li></ul>
             <Link href="/about">Learn more about us <ArrowRight size={16} /></Link>
           </aside>
         </div>
       </section>
 
       <section className="catalog-intent"><div className="catalog-shell catalog-intent-grid">
-        <Link href="/properties?status=for-sale"><span className="catalog-intent-number">01</span><span className="catalog-intent-copy"><strong>Buy</strong><small>Explore sale listings</small></span><span className="catalog-intent-arrow"><ArrowUpRight size={19} /></span></Link>
-        <Link href="/properties?status=for-rent"><span className="catalog-intent-number">02</span><span className="catalog-intent-copy"><strong>Rent</strong><small>Find your next address</small></span><span className="catalog-intent-arrow"><ArrowUpRight size={19} /></span></Link>
+        <Link href="/houses-for-sale-dha-karachi"><span className="catalog-intent-number">01</span><span className="catalog-intent-copy"><strong>Buy</strong><small>Explore houses for sale</small></span><span className="catalog-intent-arrow"><ArrowUpRight size={19} /></span></Link>
+        <Link href="/houses-for-rent-dha-karachi"><span className="catalog-intent-number">02</span><span className="catalog-intent-copy"><strong>Rent</strong><small>Find your next address</small></span><span className="catalog-intent-arrow"><ArrowUpRight size={19} /></span></Link>
         <Link href="/contact"><span className="catalog-intent-number">03</span><span className="catalog-intent-copy"><strong>Sell</strong><small>Start with a conversation</small></span><span className="catalog-intent-arrow"><ArrowUpRight size={19} /></span></Link>
       </div></section>
 
       <section className="catalog-section"><div className="catalog-shell">
         <div className="catalog-section-heading"><div><p>JUST ADDED</p><h2>Worth a closer look.</h2></div><Link href="/properties" className="catalog-dark-button">View all listings <ArrowRight size={17} /></Link></div>
         <div className="catalog-property-grid">
-          {loading ? <><ListingSkeleton /><ListingSkeleton /><ListingSkeleton /></> : properties.length ? properties.map((property, index) => <ListingCard key={property.id} property={property} index={index} />) : <div className="catalog-empty"><SearchCheck size={22} /><strong>Listings are being refreshed.</strong><span>Call or WhatsApp the team for the latest property options.</span><a href="https://wa.me/923111468222" target="_blank" rel="noreferrer">Talk to the team <ArrowUpRight size={15} /></a></div>}
+          {properties.length ? properties.map((property, index) => <ListingCard key={property.id} property={property} index={index} />) : <div className="catalog-empty"><SearchCheck size={22} /><strong>Listings are being refreshed.</strong><span>Call or WhatsApp the team for the latest property options.</span><a href={site.social.whatsapp} target="_blank" rel="noreferrer">Talk to the team <ArrowUpRight size={15} /></a></div>}
         </div>
       </div></section>
 
@@ -192,13 +163,13 @@ export function HomeRedesign() {
         <article className="catalog-pathway-card"><SelectedIcon size={25} /><p>DHA Karachi Villas for {selectedPath}</p><h3>{selected.title}</h3><span>{selected.text}</span><Link href={selected.href}> {selected.action} <ArrowUpRight size={17} /></Link></article>
       </div></section>
 
-      <section id="help" className="catalog-section catalog-help-section"><div className="catalog-shell"><div className="catalog-section-heading"><div><p>OUR SERVICES</p><h2>Useful help at the right moment.</h2></div><span>Comprehensive real estate services to help you buy, sell, or rent properties with confidence.</span></div><div className="catalog-service-grid">
-        {[{ icon: SearchCheck, title: "Property Search", text: "Find your perfect home with our advanced search filters and personalized recommendations." }, { icon: DollarSign, title: "Market Analysis", text: "Get accurate property valuations and market insights to make informed decisions." }, { icon: Users, title: "Expert Agents", text: "Work with experienced real estate professionals who know the local market." }, { icon: ShieldCheck, title: "Secure Transactions", text: "Safe and secure property transactions with full legal support and documentation." }, { icon: Home, title: "Property Management", text: "Comprehensive property management services for landlords and investors." }, { icon: Headphones, title: "24/7 Support", text: "Round-the-clock customer support to assist you throughout your property journey." }].map(({ icon: Icon, title, text }, index) => <article key={title}><span>{String(index + 1).padStart(2, "0")}</span><Icon size={25} /><h3>{title}</h3><p>{text}</p></article>)}
+      <section id="help" className="catalog-section catalog-help-section"><div className="catalog-shell"><div className="catalog-section-heading"><div><p>OUR SERVICES</p><h2>Useful help at the right moment.</h2></div><span>Residential real estate support for buying, selling, renting and property management in DHA Karachi.</span></div><div className="catalog-service-grid">
+        {[{ icon: SearchCheck, title: "Property search", text: "Start with your DHA area, property type and requirements to create a more useful shortlist." }, { icon: DollarSign, title: "Property positioning", text: "Discuss the property's features, location context and the practical information needed before marketing." }, { icon: Users, title: "Residential focus", text: "Support for houses, villas, residential plots and rental property needs in DHA Karachi." }, { icon: ShieldCheck, title: "Clear coordination", text: "Property details, viewings and next steps are discussed clearly. Official and legal matters remain with the relevant authority or professional." }, { icon: Home, title: "Property management", text: "Support for owners with listing information, enquiries, viewings and day-to-day communication." }, { icon: Headphones, title: "Direct assistance", text: "Speak with the team for practical property guidance and a clear next step." }].map(({ icon: Icon, title, text }, index) => <article key={title}><span>{String(index + 1).padStart(2, "0")}</span><Icon size={25} /><h3>{title}</h3><p>{text}</p></article>)}
       </div></div></section>
 
       <section className="catalog-section catalog-guides-preview"><div className="catalog-shell"><div className="catalog-section-heading"><div><p>GUIDES & MARKET NOTES</p><h2>More useful than a quick search.</h2></div><Link href="/guides" className="catalog-dark-button">Explore all guides <ArrowRight size={17} /></Link></div><div className="catalog-guides-preview-grid">{[{ tag: "BUYER GUIDE", title: "Create a more useful DHA property shortlist.", href: "/guides/shortlist-a-dha-karachi-property" }, { tag: "OWNER GUIDE", title: "Prepare the essentials before listing your property.", href: "/guides/prepare-your-property-for-listing" }, { tag: "MARKET NOTE", title: "Compare the full property picture, not only price.", href: "/guides/compare-property-details-not-only-price" }].map((guide) => <Link href={guide.href} key={guide.href}><span>{guide.tag}</span><h3>{guide.title}</h3><ArrowUpRight size={18} /></Link>)}</div></div></section>
 
-      <section className="catalog-section catalog-area-section"><div className="catalog-shell"><div className="catalog-section-heading"><div><p>EXPLORE KARACHI</p><h2>Every search starts somewhere.</h2></div><span>Discover an area first, then filter into property details that are useful before you call.</span></div><div className="catalog-area-grid">{localities.map((locality, index) => <Link href={`/properties?area=${encodeURIComponent(locality.name)}`} key={locality.name} style={{ backgroundImage: `url(${locality.image})` }}><span>0{index + 1}</span><strong>{locality.name}<small>{locality.text} <ArrowUpRight size={14} /></small></strong></Link>)}</div></div></section>
+      <section className="catalog-section catalog-area-section"><div className="catalog-shell"><div className="catalog-section-heading"><div><p>EXPLORE KARACHI</p><h2>Every search starts somewhere.</h2></div><span>Discover an area first, then filter into property details that are useful before you call.</span></div><div className="catalog-area-grid">{localities.map((locality, index) => <Link href={areaHref(locality.slug)} key={locality.name} style={{ backgroundImage: `url(${locality.image})` }}><span>0{index + 1}</span><strong>{locality.name}<small>{locality.text} <ArrowUpRight size={14} /></small></strong></Link>)}</div></div></section>
 
       <section className="catalog-section catalog-standard-section"><div className="catalog-shell catalog-standard-layout"><div><p className="catalog-eyebrow">DESIGNED FOR THE REAL DECISION</p><h2>Good property platforms do not create false certainty.</h2></div><div>{[{ icon: FileSearch, title: "Details before promises", text: "Price, type, area and location are clear before a conversation begins." }, { icon: BadgeCheck, title: "Human support where it matters", text: "Availability, viewings and the next step are confirmed by the DHA Karachi Villas team." }, { icon: ShieldCheck, title: "Privacy in the right place", text: "Public forms are only for enquiries, not for sensitive personal documents." }].map(({ icon: Icon, title, text }) => <article key={title}><Icon size={25} /><div><h3>{title}</h3><p>{text}</p></div></article>)}</div></div></section>
 

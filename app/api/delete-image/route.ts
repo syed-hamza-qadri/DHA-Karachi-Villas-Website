@@ -1,46 +1,26 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { getSupabaseServer } from "@/lib/supabase-server"
+import { NextResponse } from "next/server"
+import { z } from "zod"
+import { authorize, logAudit } from "@/lib/admin-auth"
+import { deleteImageObjects } from "@/lib/images"
+import { mediaBase } from "@/lib/media"
+import { imageStillReferenced } from "@/lib/properties"
+import { r2Configured } from "@/lib/r2"
 
-export async function POST(req: NextRequest) {
-  try {
-    const supabase = getSupabaseServer()
-    if (!supabase) return NextResponse.json({ error: "Image storage is not configured" }, { status: 503 })
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+const noStore = { "Cache-Control": "no-store" }
 
-    const { imageUrl } = await req.json()
-
-    if (!imageUrl) {
-      return NextResponse.json({ error: "Image URL is required" }, { status: 400 })
-    }
-
-    // Extract the file path from the full URL
-    const url = new URL(imageUrl)
-    const pathSegments = url.pathname.split("/")
-    const bucketName = "property-images"
-    const bucketIndex = pathSegments.indexOf(bucketName)
-
-    if (bucketIndex === -1 || bucketIndex + 1 >= pathSegments.length) {
-      return NextResponse.json(
-        { error: "Invalid image URL format. Could not find bucket name in path." },
-        { status: 400 },
-      )
-    }
-
-    const filePath = pathSegments.slice(bucketIndex + 1).join("/")
-
-    if (!filePath) {
-      return NextResponse.json({ error: "Could not determine file path from URL" }, { status: 400 })
-    }
-
-    const { error } = await supabase.storage.from(bucketName).remove([filePath])
-
-    if (error) {
-      console.error("Supabase storage error:", error)
-      return NextResponse.json({ error: `Failed to delete image: ${error.message}` }, { status: 500 })
-    }
-
-    return NextResponse.json({ message: "Image deleted successfully" }, { status: 200 })
-  } catch (error) {
-    console.error("API error:", error)
-    return NextResponse.json({ error: "An internal server error occurred" }, { status: 500 })
-  }
+// Admin-only. Deletes an image's objects from R2 only when no listing still references it.
+export async function POST(req: Request) {
+  const auth = await authorize(req)
+  if ("response" in auth) return auth.response
+  if (!r2Configured()) return NextResponse.json({ error: "Image storage is not configured" }, { status: 503, headers: noStore })
+  const parsed = z.object({ imageUrl: z.string().min(1).max(600) }).safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Image reference is required" }, { status: 400, headers: noStore })
+  const ref = parsed.data.imageUrl
+  if (!mediaBase(ref)) return NextResponse.json({ message: "Nothing to delete (external image)" }, { status: 200, headers: noStore })
+  if (await imageStillReferenced(ref)) return NextResponse.json({ message: "Image is still used by a listing; kept" }, { status: 200, headers: noStore })
+  const deleted = await deleteImageObjects(ref)
+  await logAudit(auth.session.email, "delete-image", "media", ref, { objectsDeleted: deleted })
+  return NextResponse.json({ message: "Image deleted successfully", objectsDeleted: deleted }, { headers: noStore })
 }

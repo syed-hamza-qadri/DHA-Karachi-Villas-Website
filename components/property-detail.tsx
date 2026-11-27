@@ -1,62 +1,40 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, ArrowUpRight, Bath, BedDouble, Building2, CheckCircle2, ChevronLeft, ChevronRight, MapPin, Maximize2, MessageCircle, Phone, ShieldCheck } from "lucide-react"
-import { formatPrice, mapPropertyRecord, supabase, type Property } from "@/lib/supabase"
+import { useMemo, useState } from "react"
+import { ArrowLeft, ArrowUpRight, Bath, BedDouble, Building2, CheckCircle2, ChevronLeft, ChevronRight, Facebook, Instagram, MapPin, Maximize2, MessageCircle, Phone, ShieldCheck } from "lucide-react"
+import { MediaImage } from "@/components/media-image"
+import { MEDIA_BASE, PLACEHOLDER_IMAGE } from "@/lib/media"
+import { availabilityLabels, formatPrice, type Property } from "@/lib/property-types"
+import { site, whatsappLink } from "@/lib/site"
 
-export function PropertyDetail({ propertyId }: { propertyId: string }) {
-  const [property, setProperty] = useState<Property | null>(null)
-  const [loading, setLoading] = useState(true)
+// The property is fetched on the server (crawlable, fast). This component only handles the gallery interaction.
+export function PropertyDetail({ property }: { property: Property }) {
   const [selectedImage, setSelectedImage] = useState(0)
+  const [playVideo, setPlayVideo] = useState(false)
 
-  useEffect(() => {
-    let active = true
-    const id = propertyId.trim()
-
-    if (!id) {
-      setLoading(false)
-      return
-    }
-
-    void (async () => {
-      try {
-        const { data, error } = await supabase.from("properties").select("*").eq("id", id).maybeSingle()
-        if (!error && data && active) setProperty(mapPropertyRecord(data as Record<string, unknown>))
-      } finally {
-        if (active) setLoading(false)
-      }
-    })()
-
-    return () => { active = false }
-  }, [propertyId])
-
-  const images = useMemo(() => {
-    if (!property) return []
-    return Array.from(new Set([...property.images, property.image].filter((image): image is string => typeof image === "string" && image.length > 0)))
-  }, [property])
-
-  if (loading) return <main className="catalog-page catalog-detail-page"><div className="catalog-loading"><span className="catalog-loading-mark" />Loading property details</div></main>
-
-  if (!property) return <main className="catalog-page catalog-detail-page"><section className="catalog-section"><div className="catalog-shell catalog-detail-empty"><h1>Property details unavailable.</h1><p>This listing may have been removed or is being refreshed. Please browse the latest DHA Karachi properties.</p><Link href="/properties" className="catalog-dark-button">Back to properties <ArrowLeft size={17} /></Link></div></section></main>
-
-  const image = images[selectedImage] || property.image || "/placeholder.svg"
+  const images = useMemo(
+    () => Array.from(new Set([...property.images, property.image].filter((image): image is string => typeof image === "string" && image.length > 0))),
+    [property],
+  )
+  const image = images[selectedImage] || PLACEHOLDER_IMAGE
   const area = property.area || property.buildingSize
-  const whatsappMessage = `Hi, I am interested in ${property.title} (Property ID: ${property.id}). Please share more details.`
-  const whatsappUrl = `https://wa.me/923111468222?text=${encodeURIComponent(whatsappMessage)}`
+  const whatsappUrl = whatsappLink(`Hi, I am interested in ${property.title} (Property ID: ${property.id}). Please share more details.`)
   const previousImage = () => setSelectedImage((current) => (current - 1 + images.length) % images.length)
   const nextImage = () => setSelectedImage((current) => (current + 1) % images.length)
+  const unavailable = property.availability === "sold" || property.availability === "rented"
 
   return <main className="catalog-page catalog-detail-page">
     <section className="catalog-section catalog-detail-section">
       <div className="catalog-shell catalog-detail-grid">
         <article className="catalog-detail-content">
-          <Link href="/properties" className="catalog-detail-back"><ArrowLeft size={17} />All properties</Link>
-          <p className="catalog-detail-eyebrow">{property.status} · {property.type}</p>
+          <nav aria-label="Breadcrumb"><Link href="/properties" className="catalog-detail-back"><ArrowLeft size={17} />All properties</Link></nav>
+          <p className="catalog-detail-eyebrow">{property.status} · {property.type}{property.availability !== "active" ? ` · ${availabilityLabels[property.availability]}` : ""}</p>
           <h1>{property.title}</h1>
+          {unavailable ? <p className="catalog-detail-note"><ShieldCheck size={18} />This property is no longer available. Please browse similar listings or contact the team.</p> : null}
 
           <div className="catalog-detail-gallery">
-            <img src={image} alt={property.title} className="catalog-detail-image" />
+            <MediaImage src={image} alt={`${property.title}, ${property.location}`} className="catalog-detail-image" sizes="(max-width: 1100px) 100vw, 760px" priority width={1600} height={1100} />
             {images.length > 1 ? <>
               <button type="button" className="catalog-gallery-arrow is-left" onClick={previousImage} aria-label="Previous property image"><ChevronLeft size={21} /></button>
               <button type="button" className="catalog-gallery-arrow is-right" onClick={nextImage} aria-label="Next property image"><ChevronRight size={21} /></button>
@@ -64,7 +42,16 @@ export function PropertyDetail({ propertyId }: { propertyId: string }) {
             </> : null}
           </div>
 
-          {images.length > 1 ? <div className="catalog-detail-thumbnails">{images.map((thumbnail, index) => <button type="button" className={index === selectedImage ? "is-active" : ""} onClick={() => setSelectedImage(index)} key={`${thumbnail}-${index}`} aria-label={`View image ${index + 1}`}><img src={thumbnail} alt="" /></button>)}</div> : null}
+          {images.length > 1 ? <div className="catalog-detail-thumbnails">{images.map((thumbnail, index) => <button type="button" className={index === selectedImage ? "is-active" : ""} onClick={() => setSelectedImage(index)} key={`${thumbnail}-${index}`} aria-label={`View image ${index + 1}`}><MediaImage src={thumbnail} alt="" sizes="120px" width={240} height={180} /></button>)}</div> : null}
+
+          {property.video ? <div className="catalog-detail-gallery" style={{ marginTop: "1rem" }}>
+            {playVideo
+              ? <video controls autoPlay playsInline preload="metadata" poster={property.video.poster ?? undefined} style={{ display: "block", width: "100%", background: "#000" }} src={`${MEDIA_BASE}/${property.video.key}`} />
+              : <button type="button" onClick={() => setPlayVideo(true)} aria-label="Play property video" style={{ display: "block", width: "100%", position: "relative", padding: 0, border: 0, background: "#142b3a", cursor: "pointer" }}>
+                  {property.video.poster ? <MediaImage src={property.video.poster} alt={`Video tour of ${property.title}`} className="catalog-detail-image" sizes="(max-width: 1100px) 100vw, 760px" width={1600} height={1100} /> : <span style={{ display: "block", aspectRatio: "16 / 9" }} />}
+                  <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#fff", fontWeight: 600, fontSize: "1.05rem", textShadow: "0 1px 8px rgb(0 0 0 / .5)" }}>&#9654; Watch video tour</span>
+                </button>}
+          </div> : null}
 
           <div className="catalog-detail-facts">
             <div><small>Property type</small><strong><Building2 size={16} />{property.type}</strong></div>
@@ -78,7 +65,7 @@ export function PropertyDetail({ propertyId }: { propertyId: string }) {
           <section className="catalog-detail-copy">
             <p className="catalog-kicker">ABOUT THIS PROPERTY</p>
             <h2>Details that matter.</h2>
-            <p>{property.description}</p>
+            <p style={{ whiteSpace: "pre-line" }}>{property.description}</p>
             <p className="catalog-detail-note"><ShieldCheck size={18} />Availability, specifications and viewing arrangements are confirmed by the DHA Karachi Villas team before you proceed.</p>
           </section>
 
@@ -94,8 +81,12 @@ export function PropertyDetail({ propertyId }: { propertyId: string }) {
           <h2>Request a follow-up.</h2>
           <span>A DHA Karachi Villas representative will confirm current status before arranging a viewing.</span>
           <a href={whatsappUrl} target="_blank" rel="noreferrer" className="catalog-detail-whatsapp"><MessageCircle size={18} />WhatsApp the team</a>
-          <a href="tel:+923111468222" className="catalog-detail-call"><Phone size={17} />Call +92 311 146 8222</a>
-          <Link href="/contact" className="catalog-detail-contact">Send an enquiry <ArrowUpRight size={16} /></Link>
+          <a href={`tel:${site.phoneTel}`} className="catalog-detail-call"><Phone size={17} />Call {site.phoneDisplay}</a>
+          <Link href={`/contact?property=${encodeURIComponent(property.id)}`} className="catalog-detail-contact">Send an enquiry <ArrowUpRight size={16} /></Link>
+          <div style={{ display: "flex", gap: ".6rem", marginTop: "1rem" }}>
+            <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="DHA Karachi Villas on Facebook"><Facebook size={18} /></a>
+            <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="DHA Karachi Villas on Instagram"><Instagram size={18} /></a>
+          </div>
         </aside>
       </div>
     </section>

@@ -23,7 +23,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { toast } from "@/hooks/use-toast"
-import { supabase } from "@/lib/supabase"
+import { AdminLogin } from "@/components/admin-login"
+import { AdminToolbar } from "@/components/admin-toolbar"
+import { AreaOptions } from "@/components/property-directory"
+import { compressImage } from "@/lib/client-image"
+import { imageUrl as mediaUrl } from "@/lib/media"
 import { Edit, Trash2, Plus, X, Upload, Search, Lock } from "lucide-react"
 
 interface Property {
@@ -44,6 +48,8 @@ interface Property {
   lease_term: string | null
   features: string[]
   created_at: string
+  availability?: string
+  area_slug?: string | null
 }
 
 interface EditFormData {
@@ -61,12 +67,13 @@ interface EditFormData {
   area: string
   buildingSize: string
   features: string[]
+  areaSlug: string
+  availability: string
 }
 
 export default function AdminListingsPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [password, setPassword] = useState("")
-  const [passwordError, setPasswordError] = useState("")
+  const [adminRole, setAdminRole] = useState<"owner" | "editor" | null>(null)
   const [allProperties, setAllProperties] = useState<Property[]>([])
   const [filteredProperties, setFilteredProperties] = useState<Property[]>([])
   const [filters, setFilters] = useState({
@@ -93,6 +100,8 @@ export default function AdminListingsPage() {
     area: "",
     buildingSize: "",
     features: [],
+    areaSlug: "",
+    availability: "active",
   })
   const [newFeature, setNewFeature] = useState("")
   const [editImages, setEditImages] = useState<File[]>([])
@@ -100,15 +109,26 @@ export default function AdminListingsPage() {
   const [updateLoading, setUpdateLoading] = useState(false)
 
   useEffect(() => {
-    fetchProperties()
+    void (async () => {
+      const me = await fetch("/api/admin/me", { cache: "no-store" }).then((r) => r.json()).catch(() => null)
+      if (me?.authenticated) {
+        setIsAuthenticated(true)
+        setAdminRole(me.role)
+        await fetchProperties()
+      } else {
+        setLoading(false)
+      }
+    })()
   }, [])
 
   const fetchProperties = async () => {
     try {
-      const { data, error } = await supabase.from("properties").select("*").order("created_at", { ascending: false })
-
-      if (error) {
-        console.error("Error fetching properties:", error)
+      const res = await fetch("/api/admin/properties", { cache: "no-store" })
+      if (res.status === 401) {
+        setIsAuthenticated(false)
+        return
+      }
+      if (!res.ok) {
         toast({
           title: "Error Loading Properties",
           description: "Failed to load properties. Please refresh the page.",
@@ -116,8 +136,8 @@ export default function AdminListingsPage() {
         })
         return
       }
-
-      const formattedProperties = data || []
+      const data = ((await res.json()).properties || []) as Property[]
+      const formattedProperties = data
       setAllProperties(formattedProperties)
       setFilteredProperties(formattedProperties)
       setProperties(formattedProperties)
@@ -133,15 +153,10 @@ export default function AdminListingsPage() {
     }
   }
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (password === "Farhan777*&#@") {
-      setIsAuthenticated(true)
-      setPasswordError("")
-    } else {
-      setPasswordError("Incorrect password. Please try again.")
-      setPassword("")
-    }
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth/logout", { method: "POST" })
+    setIsAuthenticated(false)
+    setAdminRole(null)
   }
 
   const handleEdit = (property: Property) => {
@@ -176,6 +191,8 @@ export default function AdminListingsPage() {
       area: property.area || "",
       buildingSize: property.building_size || "",
       features: property.features || [],
+      areaSlug: property.area_slug || "",
+      availability: property.availability || "active",
     })
     setEditImages([])
     setIsEditDialogOpen(true)
@@ -327,7 +344,7 @@ export default function AdminListingsPage() {
   const uploadImages = async (files: File[]): Promise<string[]> => {
     const uploadPromises = files.map(async (file) => {
       const formData = new FormData()
-      formData.append("file", file)
+      formData.append("file", await compressImage(file))
 
       const response = await fetch("/api/upload-image", {
         method: "POST",
@@ -335,7 +352,7 @@ export default function AdminListingsPage() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to upload image")
+        throw new Error((await response.json().catch(() => null))?.error || "Failed to upload image")
       }
 
       const data = await response.json()
@@ -411,15 +428,21 @@ export default function AdminListingsPage() {
         category: editFormData.category,
         description: editFormData.description,
         bedrooms: editFormData.bedrooms ? Number.parseInt(editFormData.bedrooms) : null,
-        bathrooms: editFormData.bathrooms ? Number.parseInt(editFormData.bathrooms) : null,
+        bathrooms: editFormData.bathrooms ? Number.parseFloat(editFormData.bathrooms) : null,
         area: editFormData.area || null,
-        building_size: editFormData.buildingSize || null,
+        buildingSize: editFormData.buildingSize || null,
         features: editFormData.features,
-        image: allImages[0] || null,
         images: allImages,
+        availability: editFormData.availability || "active",
+        areaSlug: editFormData.areaSlug || null,
       }
 
-      const { error } = await supabase.from("properties").update(updatedData).eq("id", editingProperty.id)
+      const res = await fetch(`/api/admin/properties/${encodeURIComponent(editingProperty.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedData),
+      })
+      const error = res.ok ? null : await res.json().catch(() => ({ error: "Update failed" }))
 
       if (error) {
         console.error("Error updating property:", error)
@@ -460,16 +483,9 @@ export default function AdminListingsPage() {
         variant: "default",
       })
 
-      const imagesToDelete = property.images || []
-      if (property.image && !imagesToDelete.includes(property.image)) {
-        imagesToDelete.push(property.image)
-      }
-
-      if (imagesToDelete.length > 0) {
-        await deleteImagesFromStorage(imagesToDelete)
-      }
-
-      const { error } = await supabase.from("properties").delete().eq("id", property.id)
+      // The server deletes the listing and frees its images in R2 (owner only).
+      const res = await fetch(`/api/admin/properties/${encodeURIComponent(property.id)}`, { method: "DELETE" })
+      const error = res.ok ? null : await res.json().catch(() => ({ error: "Delete failed" }))
 
       if (error) {
         console.error("Error deleting property:", error)
@@ -591,46 +607,26 @@ export default function AdminListingsPage() {
     setFilteredProperties(allProperties)
   }
 
+  if (loading) {
+    return (
+      <div className="dha-admin-shell container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+      </div>
+    )
+  }
+
   if (!isAuthenticated) {
     return (
-      <div className="dha-admin-auth min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-        <Card className="dha-admin-auth-card w-full max-w-md border-0 bg-white rounded-2xl shadow-xl">
-          <CardContent className="p-8">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Lock className="h-8 w-8 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-slate-900 mb-2">Admin Access Required</h1>
-              <p className="text-slate-600">Please enter the admin password to continue</p>
-            </div>
-
-            <form onSubmit={handlePasswordSubmit} className="space-y-6">
-              <div>
-                <Label htmlFor="password" className="text-sm font-medium text-slate-700">
-                  Password
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password"
-                  className="mt-1 rounded-xl border-slate-300 focus:border-primary focus:ring-primary"
-                  required
-                />
-                {passwordError && <p className="mt-2 text-sm text-red-600">{passwordError}</p>}
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-primary to-red-500 hover:from-red-600 hover:to-red-500 text-white rounded-xl py-3 font-semibold shadow-lg"
-              >
-                Access Admin Panel
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+      <AdminLogin
+        onSuccess={(role) => {
+          setAdminRole(role)
+          setIsAuthenticated(true)
+          setLoading(true)
+          void fetchProperties()
+        }}
+      />
     )
   }
 
@@ -649,6 +645,7 @@ export default function AdminListingsPage() {
 
   return (
     <div className="dha-admin-shell container mx-auto px-4 py-8">
+      <AdminToolbar role={adminRole} onLogout={handleLogout} active="listings" />
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Property Listings</h1>
@@ -771,7 +768,7 @@ export default function AdminListingsPage() {
             <Card key={property.id} className="dha-admin-listing-card border-0 bg-white rounded-2xl shadow-lg overflow-hidden">
               <div className="relative h-48">
                 <img
-                  src={property.image || "/placeholder.svg?height=200&width=300"}
+                  src={mediaUrl(property.image || property.images?.[0], true).replace(/\/1600\.webp$/, "/480.webp")}
                   alt={property.title}
                   className="w-full h-full object-cover"
                 />
@@ -944,6 +941,26 @@ export default function AdminListingsPage() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-area-slug" className="text-sm font-medium">Area (DHA or Clifton)</Label>
+                    <select id="edit-area-slug" value={editFormData.areaSlug} onChange={(e) => handleEditInputChange("areaSlug", e.target.value)} className="w-full h-10 rounded-xl border border-slate-300 px-3 bg-white">
+                      <option value="">Detect from location</option>
+                      <AreaOptions />
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-availability" className="text-sm font-medium">Listing status</Label>
+                    <select id="edit-availability" value={editFormData.availability} onChange={(e) => handleEditInputChange("availability", e.target.value)} className="w-full h-10 rounded-xl border border-slate-300 px-3 bg-white">
+                      <option value="active">Available</option>
+                      <option value="under_offer">Under offer</option>
+                      <option value="sold">Sold</option>
+                      <option value="rented">Rented</option>
+                      <option value="hidden">Hidden (draft)</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <Label htmlFor="edit-category" className="text-sm font-medium">
@@ -1087,7 +1104,7 @@ export default function AdminListingsPage() {
                       {editingProperty.images.map((imageUrl, index) => (
                         <div key={index} className="relative">
                           <img
-                            src={imageUrl || "/placeholder.svg"}
+                            src={mediaUrl(imageUrl, true).replace(/\/1600\.webp$/, "/480.webp")}
                             alt={`Current ${index + 1}`}
                             className="w-full h-24 object-cover rounded-lg border border-slate-200"
                           />
