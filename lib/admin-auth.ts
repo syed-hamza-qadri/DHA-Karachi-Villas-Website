@@ -47,6 +47,7 @@ export async function verifyLoginCode(emailRaw: string, code: string, ip: string
   await query("update public.admin_login_codes set used = true where id = $1", [row.id])
   const user = (await query<{ role: AdminRole }>("select role from public.admin_users where email = $1 and active", [email]))[0]
   if (!user) return null
+  await query("update public.admin_users set last_login_at = now() where email = $1", [email])
   const token = crypto.randomBytes(32).toString("base64url")
   await query("insert into public.admin_sessions (token_hash, email, role, expires_at, user_agent) values ($1, $2, $3, now() + ($4 || ' seconds')::interval, $5)", [sha256(token), email, user.role, String(SESSION_SECONDS), userAgent?.slice(0, 300) ?? null])
   return { token, session: { email, role: user.role } }

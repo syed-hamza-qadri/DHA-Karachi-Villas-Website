@@ -1,91 +1,55 @@
 "use client"
 
+import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
-import { AdminLogin } from "@/components/admin-login"
-import { AdminToolbar } from "@/components/admin-toolbar"
+import { Mail, MessageCircle, Phone } from "lucide-react"
 import { whatsappLink } from "@/lib/site"
 
-interface Enquiry {
-  id: string
-  created_at: string
-  name: string
-  email: string
-  phone: string
-  purpose: string | null
-  property_type: string | null
-  message: string
-  property_id: string | null
-  status: "new" | "contacted" | "closed" | "spam"
-  notes: string | null
-}
+interface Enquiry { id: string; created_at: string; name: string; email: string; phone: string; purpose: string | null; property_type: string | null; message: string; property_id: string | null; status: "new" | "contacted" | "closed" | "spam" }
+const digits = (phone: string) => { const d = phone.replace(/\D/g, ""); return d.startsWith("0") ? `92${d.slice(1)}` : d }
+const tone: Record<string, string> = { new: "bg-[#c83b4d] text-white", contacted: "bg-[#c77700] text-white", closed: "bg-[#2f7d4f] text-white", spam: "bg-slate-400 text-white" }
 
-const whatsappDigits = (phone: string) => {
-  const d = phone.replace(/\D/g, "")
-  return d.startsWith("0") ? `92${d.slice(1)}` : d
-}
-
-export default function AdminEnquiriesPage() {
-  const [state, setState] = useState<"checking" | "in" | "out">("checking")
-  const [role, setRole] = useState<"owner" | "editor" | null>(null)
+export default function EnquiriesPage() {
   const [items, setItems] = useState<Enquiry[]>([])
-  const [filter, setFilter] = useState<string>("all")
+  const [counts, setCounts] = useState<Record<string, number>>({})
+  const [filter, setFilter] = useState("all")
   const [error, setError] = useState("")
-
   const load = useCallback(async () => {
-    const res = await fetch("/api/admin/enquiries", { cache: "no-store" })
-    if (res.status === 401) return setState("out")
-    if (!res.ok) return setError("Could not load enquiries.")
-    setItems((await res.json()).enquiries)
+    const r = await fetch("/api/admin/enquiries", { cache: "no-store" })
+    if (!r.ok) return setError("Could not load enquiries.")
+    const d = await r.json(); setItems(d.enquiries); setCounts(d.counts)
   }, [])
-
-  useEffect(() => {
-    void fetch("/api/admin/me", { cache: "no-store" }).then((r) => r.json()).then(async (me) => {
-      setRole(me?.role ?? null)
-      if (me?.authenticated) { setState("in"); await load() } else setState("out")
-    }).catch(() => setState("out"))
-  }, [load])
-
-  async function setStatus(id: string, status: Enquiry["status"]) {
-    const res = await fetch(`/api/admin/enquiries/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
-    if (res.ok) setItems((cur) => cur.map((e) => (e.id === id ? { ...e, status } : e)))
+  useEffect(() => { void load() }, [load])
+  const setStatus = async (id: string, status: Enquiry["status"]) => {
+    const r = await fetch(`/api/admin/enquiries/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
+    if (r.ok) setItems((cur) => cur.map((e) => (e.id === id ? { ...e, status } : e)))
   }
-  async function logout() {
-    await fetch("/api/admin/auth/logout", { method: "POST" })
-    setState("out")
-  }
-
-  if (state === "checking") return <div className="dha-admin-shell container mx-auto px-4 py-8"><div className="flex items-center justify-center min-h-[400px]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div></div>
-  if (state === "out") return <AdminLogin onSuccess={(r) => { setRole(r); setState("in"); void load() }} />
-
   const shown = items.filter((e) => filter === "all" || e.status === filter)
+  const mailLink = (e: Enquiry) => `/admin/emails?compose=1&to=${encodeURIComponent(e.email)}&name=${encodeURIComponent(e.name)}&property=${encodeURIComponent(e.property_id ?? "")}&enquiry=${e.id}&subject=${encodeURIComponent("Your enquiry to DHA Karachi Villas")}`
+
   return (
-    <div className="dha-admin-shell container mx-auto px-4 py-8">
-      <AdminToolbar role={role} onLogout={logout} active="enquiries" />
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div><h1 className="text-3xl font-bold text-slate-900">Enquiries</h1><p className="text-slate-600 mt-1">Messages from the website contact forms. Every enquiry is saved here and emailed to the team.</p></div>
-        <select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-10 rounded-xl border border-slate-300 px-3 bg-white" aria-label="Filter by status">
-          <option value="all">All</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option>
-        </select>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><h1 className="text-2xl font-semibold">Enquiries</h1><p className="text-sm text-[#667789]">Every website enquiry is saved here and emailed to the team.</p></div>
+        <div className="flex flex-wrap gap-1.5">
+          {["all", "new", "contacted", "closed", "spam"].map((s) => <button key={s} type="button" onClick={() => setFilter(s)} className={`rounded-full px-3 py-1.5 text-sm capitalize ${filter === s ? "bg-[#142b3a] text-white" : "bg-white text-[#667789] border border-slate-200"}`}>{s}{s !== "all" && counts[s] ? ` (${counts[s]})` : ""}</button>)}
+        </div>
       </div>
       {error ? <p className="text-red-600">{error}</p> : null}
-      {shown.length === 0 ? <p className="text-slate-600">No enquiries to show.</p> : (
-        <div className="space-y-4">
+      {shown.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-[#667789]">No enquiries to show.</p> : (
+        <div className="space-y-3">
           {shown.map((e) => (
-            <article key={e.id} className="rounded-2xl bg-white p-5 shadow border border-slate-100">
+            <article key={e.id} className="rounded-2xl border border-[#e3e9ee] bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <strong className="text-lg text-slate-900">{e.name}</strong>
-                  <p className="text-sm text-slate-500">{new Date(e.created_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}{e.purpose ? ` · ${e.purpose}` : ""}{e.property_type ? ` · ${e.property_type}` : ""}{e.property_id ? ` · Property ${e.property_id}` : ""}</p>
-                </div>
-                <select value={e.status} onChange={(ev) => setStatus(e.id, ev.target.value as Enquiry["status"])} className="h-9 rounded-lg border border-slate-300 px-2 bg-white text-sm" aria-label="Status">
-                  <option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option>
-                </select>
+                <div><div className="flex items-center gap-2"><strong className="text-lg">{e.name}</strong><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${tone[e.status]}`}>{e.status}</span></div>
+                  <p className="text-xs text-[#667789]">{new Date(e.created_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}{e.purpose ? ` | ${e.purpose}` : ""}{e.property_type ? ` | ${e.property_type}` : ""}{e.property_id ? <> | <Link href={`/properties/${e.property_id}`} target="_blank" className="underline">Property {e.property_id}</Link></> : null}</p></div>
+                <select value={e.status} onChange={(ev) => setStatus(e.id, ev.target.value as Enquiry["status"])} className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm" aria-label="Status"><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option></select>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-slate-800">{e.message}</p>
-              <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                <a className="underline" href={`mailto:${e.email}?subject=${encodeURIComponent("Your enquiry to DHA Karachi Villas")}`}>Reply by email</a>
-                <a className="underline" href={`tel:${e.phone}`}>Call {e.phone}</a>
-                <a className="underline" href={whatsappLink().replace(/\/\d+$/, `/${whatsappDigits(e.phone)}`)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <p className="mt-3 whitespace-pre-wrap text-sm">{e.message}</p>
+              <div className="mt-4 flex flex-wrap gap-2 text-sm">
+                <Link href={mailLink(e)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#142b3a] px-3 py-1.5 text-white"><Mail size={14} />Reply by email</Link>
+                <a href={`tel:${e.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5"><Phone size={14} />{e.phone}</a>
+                <a href={whatsappLink().replace(/\/\d+$/, `/${digits(e.phone)}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5"><MessageCircle size={14} />WhatsApp</a>
               </div>
             </article>
           ))}
