@@ -237,3 +237,13 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Bug fixed | Nine pages had no canonical link (contact, privacy, faq, guides, property-management and the four guide articles). A default canonical for each page's own address is now set in the root layout |
 | Security fix | JSON-LD blocks now escape the less-than sign so text such as a closing script tag in a listing cannot break out of the script block (lib/json-ld.ts) |
 | Cleanup | Test rows removed. This also removed about 100 page-speed samples (mostly from testing, some real visitors since the owner promoted the site); the page fills again from visitors |
+
+## 2026-11-27: Released to production
+
+| Field | Detail |
+| --- | --- |
+| Release | main fast-forwarded to 0227203 and deployed to www.dhakv.com (owner's standing instruction: release when complete) |
+| Live checks | 98 sitemap URLs all 200, 176 JSON-LD blocks valid, no canonical gaps; admin APIs 401 without login; unknown email 403 with a clear message; cross-site login 403; six security headers present; admin pages noindex |
+| Media warm-up | scripts/warm-media-cache.mjs https://www.dhakv.com requested 1932 photo sizes, 0 failed; first photo requests now 0.2 to 0.46 s (before: up to 2.7 s) |
+| Rollback | Vercel, Deployments, promote the previous deployment; Supabase is untouched |
+| Note | Docs committed after this release go to the branch only, so production is not redeployed (a redeploy clears the CDN warm-up) |
