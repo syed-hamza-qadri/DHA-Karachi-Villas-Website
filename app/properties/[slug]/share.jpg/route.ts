@@ -23,7 +23,13 @@ export async function GET(_req: Request, { params: paramsPromise }: { params: Pr
   try {
     const upstream = await r2Get(key)
     if (!upstream.ok) return fallback()
-    const jpg = await sharp(Buffer.from(await upstream.arrayBuffer())).rotate().resize(1200, 630, { fit: "cover", position: "attention" }).jpeg({ quality: 78, mozjpeg: true }).toBuffer()
+    // The whole first photo is shown (nothing cropped off) on a soft, darkened copy of itself that fills the 1.91:1 card.
+    const source = await sharp(Buffer.from(await upstream.arrayBuffer())).rotate().toBuffer()
+    const [backdrop, photo] = await Promise.all([
+      sharp(source).resize(1200, 630, { fit: "cover" }).blur(28).modulate({ brightness: 0.72 }).toBuffer(),
+      sharp(source).resize(1200, 630, { fit: "inside", withoutEnlargement: false }).toBuffer(),
+    ])
+    const jpg = await sharp(backdrop).composite([{ input: photo, gravity: "centre" }]).jpeg({ quality: 80, mozjpeg: true }).toBuffer()
     return new Response(new Uint8Array(jpg), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800", "X-Content-Type-Options": "nosniff" } })
   } catch {
     return fallback()
