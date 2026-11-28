@@ -63,3 +63,7 @@ contact server-action script                            -> pass (honeypot, valid
 ```
 
 Backup location: C:\Users\02-239241-036\Documents\DHA-Karachi-Villas-Backups\2026-11-26\ (outside Git). Rollback: redeploy the previous Vercel deployment; Supabase is unchanged.
+
+## 2026-11-28 addendum
+
+Cloudflare is active for dhakv.com. Photos come from media.dhakv.com (Cloudflare cache) with an automatic fallback to the site's own /media gateway. DNS baseline: DNS_BASELINE_2026-11-28.md. Rollback: set the Hostinger name servers back to ns1.dns-parking.com and ns2.dns-parking.com, and delete the Vercel variable NEXT_PUBLIC_MEDIA_BASE_URL.

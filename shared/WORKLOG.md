@@ -121,3 +121,7 @@ Task: owner promoted the build to production and asked for a full re-check with 
 ## 2026-11-27 Claude: links, SEO, loader
 
 Task: owner asked for friendly links instead of ids, more SEO/AEO/GEO, 6 on home, bigger pages, and a photo loader. Done and tested (CHANGELOG, QA_REPORT). Next person should: submit the sitemap in Search Console (R30), keep slugs stable (D-54), and read D-55 about the middleware redirect.
+
+## 2026-11-28 Claude: Cloudflare
+
+Task: owner asked to start the Cloudflare work. Done in the browser pane with the owner's logins: zone added (Free), records verified against the baseline, owner changed the name servers, R2 custom domain, cache rule, Tiered Cache, Vercel variable, gateway fallback in the image component. Next person should: confirm photos load from media.dhakv.com after 48 hours (cf-cache-status HIT) and keep the fallback.

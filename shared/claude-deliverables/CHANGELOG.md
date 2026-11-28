@@ -263,3 +263,14 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | GEO | /llms.txt (what the business is, where it works, main pages, how listings are written, contact); html lang en-PK and og locale en_PK; WebSite structured data with a site search action; /api/ added to robots disallow |
 | Revalidation | Saving a listing refreshes both its readable address and its old id address, so a just-published listing never shows a stale 404 |
 | Test result | tsc 0; build 0; e2e 36/36; dashboard suite 32/32; admin interface 11/11; public suite 22/22 (slugs, redirects, 6 on home in 2 rows, loader states, 18 per page, pager); sitemap crawl all 200 |
+
+## 2026-11-28: Cloudflare for dhakv.com and photos served from media.dhakv.com
+
+| Field | Detail |
+| --- | --- |
+| Cloudflare | dhakv.com added on the Free plan ($0). All 10 scanned records matched the baseline (DNS_BASELINE_2026-11-28.md) plus two Vercel verification records. Website records (A, www) and every mail record are DNS only (not proxied). Bot Preference Sync off (robots.txt untouched). Name servers changed at Hostinger by the owner to bart.ns.cloudflare.com and gracie.ns.cloudflare.com; the zone is active and Cloudflare answers every record identically to the baseline |
+| Media domain | R2 bucket dhakv-media connected to media.dhakv.com (minimum TLS 1.2). Photos carry their own one-year immutable header |
+| Cache rule | "Media photos - cache for one year": hostname media.dhakv.com, eligible for cache, edge TTL one year (ignoring the origin header), responses with status 400 and above are never stored, browser TTL follows the origin header. Smart Tiered Cache switched on. Measured: first request MISS, next requests HIT |
+| Site | Vercel variable NEXT_PUBLIC_MEDIA_BASE_URL = https://media.dhakv.com (Production only). Content-Security-Policy follows it automatically |
+| Safety net | components/media-image.tsx: if a photo cannot be loaded from the media domain (for example a visitor's network still holds the old name-server information for up to 48 hours), the same photo is requested from the site's own /media gateway; only if that fails too is the placeholder shown. Found and fixed during testing: a failure that happened before the page finished loading was not noticed, so the effect now also checks the photo's state on arrival |
+| Test result | public suite 22/22, crawl 98 URLs 0 problems, gallery switches 13 to 24 ms, fallback test: with the media domain unreachable all 9 cards still showed their photos through /media |
