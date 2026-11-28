@@ -141,3 +141,7 @@ Task: owner asked for a full code, security, SEO, AEO, GEO and LLM check, then a
 ## 2026-11-28 Claude: fresh start for the client
 
 Done at the owner's request after a backup of the removed rows (kept privately, outside Git). Removed: all sign-in codes and sessions, activity log, all mail, the one test enquiry, page speed samples, rate limit counters, and the temporary client account. Kept: 70 listings, their 4712 photo records (the storage meter and photo clean up depend on them) and the protected developer account. The developer sign-in code email was confirmed delivered before the old account was removed. Sign in at /admin with the developer address; Team access then adds Farhan and others.
+
+## 2026-11-28 Claude: website assistant
+
+Task: owner asked for a trained, locked down assistant (off topic lock, no private information, knows listings, pages and the business, free plans only) with the extras from the numbered list, 30 minute lock and 90 day question storage. Built and tested (ASSISTANT.md, CHANGELOG, D-68 to D-74). Migration 08 was run against Neon. Next person should: set AI_PROVIDER and AI_API_KEY in Vercel to switch the AI on (works without), and use Admin > Assistant to see unanswered questions. Open data issue: listing KS8832 says "for Sale" in its title and costs 32 Crore but is marked "For Rent" (shows "per month"); fix its status in the admin.

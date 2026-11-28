@@ -16,6 +16,7 @@ import { StorageMeter } from "@/components/admin/storage-meter"
 import { AreaOptions } from "@/components/property-directory"
 import { compressImage } from "@/lib/client-image"
 import { warmImages } from "@/lib/warm-client"
+import { SeoWriter } from "@/components/admin/seo-writer"
 import { Upload, X, Plus } from "lucide-react"
 
 interface FormData {
@@ -682,6 +683,7 @@ export default function AddPropertyPage() {
                   className="mt-1 border-slate-300 focus:border-primary focus:ring-primary rounded-xl"
                 />
               </div>
+              <SeoWriter values={formData} onApply={(field, value) => handleInputChange(field, value)} />
             </CardContent>
           </Card>
 

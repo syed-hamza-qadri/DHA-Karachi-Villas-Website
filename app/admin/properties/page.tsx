@@ -29,6 +29,7 @@ import { StorageMeter } from "@/components/admin/storage-meter"
 import { AreaOptions } from "@/components/property-directory"
 import { compressImage } from "@/lib/client-image"
 import { warmImages } from "@/lib/warm-client"
+import { SeoWriter } from "@/components/admin/seo-writer"
 import { imageUrl as mediaUrl } from "@/lib/media"
 import { MediaImage } from "@/components/media-image"
 import { Edit, Trash2, Plus, X, Upload, Search, Lock } from "lucide-react"
@@ -1210,6 +1211,7 @@ export default function AdminListingsPage() {
                     className="mt-1 rounded-xl"
                   />
                 </div>
+                <SeoWriter values={editFormData} onApply={(field, value) => handleEditInputChange(field, value)} />
               </CardContent>
             </Card>
 

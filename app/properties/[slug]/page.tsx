@@ -1,9 +1,14 @@
+import { cache } from "react"
 import type { Metadata } from "next"
 import { jsonLd } from "@/lib/json-ld"
 import { notFound, permanentRedirect } from "next/navigation"
 import { PropertyDetail } from "@/components/property-detail"
 import { ancestorsOf, areaHref, getArea } from "@/lib/locations"
 import { getPublicProperty, listPropertyIds, priceWords } from "@/lib/properties"
+
+// One database read per page render, shared by the page and its metadata. A database error is NOT treated as "listing not found":
+// the error makes Next keep serving the last good page instead of caching a wrong 404 or a wrong noindex.
+const loadProperty = cache((slug: string) => getPublicProperty(slug))
 import { displayId } from "@/lib/slug"
 import { site } from "@/lib/site"
 
@@ -21,7 +26,7 @@ const clean = (text: string, max: number) => {
 
 export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await paramsPromise
-  const property = await getPublicProperty(params.slug).catch(() => null)
+  const property = await loadProperty(params.slug)
   if (!property) return { title: "Property not found", robots: { index: false, follow: false } }
   const purpose = property.status === "For Rent" ? "for rent" : "for sale"
   // Many titles already say "for Sale" and name the area; only add what is missing.
@@ -50,7 +55,7 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
 
 export default async function PropertyDetailPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
   const params = await paramsPromise
-  const property = await getPublicProperty(params.slug).catch(() => null)
+  const property = await loadProperty(params.slug)
   if (!property) notFound()
   // Old id-based addresses (for example /properties/MB3416) move permanently to the readable address.
   if (property.slug !== params.slug) permanentRedirect(`/properties/${property.slug}`)

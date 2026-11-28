@@ -165,7 +165,7 @@ body { background: var(--catalog-surface); color: var(--catalog-ink); font-famil
 .catalog-ai-message p { margin: 0; }
 .catalog-ai-message.assistant { border: 1px solid rgb(20 43 58 / .08); color: var(--catalog-ink-soft); background: #fff; border-top-left-radius: .24rem; }
 .catalog-ai-message.visitor { justify-self: end; color: #fff; background: var(--catalog-ink-soft); border-top-right-radius: .24rem; }
-.catalog-ai-message a { display: inline-flex; width: fit-content; align-items: center; border-radius: .43rem; padding: .42rem .52rem; color: #fff; background: var(--catalog-accent); font-size: .69rem; font-weight: 750; }
+.catalog-ai-actions a, .catalog-ai-actions button { display: inline-flex; border: 0; cursor: pointer; font-family: inherit; width: fit-content; align-items: center; border-radius: .43rem; padding: .42rem .52rem; color: #fff; background: var(--catalog-accent); font-size: .69rem; font-weight: 750; }
 .catalog-ai-typing { display: flex; width: fit-content; align-items: center; gap: .24rem; border: 1px solid rgb(20 43 58 / .08); border-radius: .8rem; border-top-left-radius: .24rem; padding: .78rem .82rem; background: #fff; }
 .catalog-ai-typing i { display: block; width: .36rem; height: .36rem; border-radius: 99px; background: var(--catalog-muted); animation: catalog-ai-typing 1.05s ease-in-out infinite; }
 .catalog-ai-typing i:nth-child(2) { animation-delay: .14s; }
@@ -794,3 +794,41 @@ img.media-img.is-pending { opacity: 0; filter: blur(10px); transform: scale(1.03
   .catalog-privacy-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .84) 53%, rgb(120 48 61 / .73)), url("https://images.unsplash.com/photo-1600585152915-d208bec867a1?auto=format&fit=crop&w=1000&q=72") center / cover; }
   .catalog-guides-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .84) 53%, rgb(120 48 61 / .73)), url("https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1000&q=72") center / cover; }
 }
+
+/* ---- website assistant: cards, comparison, forms, lock ---- */
+.catalog-ai-panel { display: flex; flex-direction: column; width: min(24.5rem, calc(100vw - 2rem)); max-height: calc(100dvh - 7.5rem); }
+.catalog-ai-messages { flex: 1 1 auto; min-height: 7rem; max-height: min(27rem, calc(100dvh - 17rem)); }
+.catalog-ai-message { max-width: 94%; }
+.catalog-ai-message.is-warning { border-color: #e6b35c; background: #fff8ea; }
+.catalog-ai-message.is-locked { border-color: rgb(200 59 77 / .4); background: #fff3f4; }
+.catalog-ai-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.catalog-ai-cards { display: grid; gap: .4rem; }
+.catalog-ai-card { display: flex; gap: .6rem; align-items: center; border: 1px solid var(--catalog-line); border-radius: .65rem; padding: .35rem; background: #fff; color: var(--catalog-ink); transition: border-color .2s ease, transform .2s ease; }
+.catalog-ai-card:hover { border-color: rgb(200 59 77 / .45); transform: translateY(-1px); }
+.catalog-ai-card-img { position: relative; display: block; width: 4.2rem; height: 4.2rem; flex: none; overflow: hidden; border-radius: .5rem; background: #e9eef2; }
+.catalog-ai-card-body { display: grid; min-width: 0; gap: .1rem; font-size: .7rem; line-height: 1.35; }
+.catalog-ai-card-body strong { color: var(--catalog-accent-dark, #a22d3d); font-size: .78rem; }
+.catalog-ai-card-body > span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 650; }
+.catalog-ai-card-body em { color: var(--catalog-muted); font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-ai-compare { display: grid; border: 1px solid var(--catalog-line); border-radius: .6rem; overflow: hidden; background: #fff; font-size: .66rem; }
+.catalog-ai-compare .row { display: grid; grid-template-columns: .8fr 1fr 1fr; gap: .4rem; padding: .35rem .5rem; border-top: 1px solid var(--catalog-line); }
+.catalog-ai-compare .row:first-child { border-top: 0; }
+.catalog-ai-compare .head { background: #f1f4f7; }
+.catalog-ai-compare .row > span:first-child { color: var(--catalog-muted); font-weight: 700; }
+.catalog-ai-compare .row > span { overflow-wrap: anywhere; }
+.catalog-ai-lead { position: relative; display: grid; gap: .45rem; border-top: 1px solid var(--catalog-line); padding-top: .55rem; }
+.catalog-ai-lead label { display: grid; gap: .2rem; font-size: .66rem; font-weight: 700; color: var(--catalog-ink-soft); }
+.catalog-ai-lead input { width: 100%; border: 1px solid var(--catalog-line); border-radius: .5rem; padding: .5rem .55rem; font: inherit; font-size: .74rem; color: var(--catalog-ink); background: #f8fafb; outline: 0; }
+.catalog-ai-lead input:focus { border-color: var(--catalog-accent); box-shadow: 0 0 0 3px rgb(200 59 77 / .1); }
+.catalog-ai-lead small { color: var(--catalog-muted); font-size: .62rem; }
+.catalog-ai-lead > div { display: flex; gap: .4rem; }
+.catalog-ai-lead button { border: 0; border-radius: .5rem; padding: .5rem .7rem; color: #fff; background: var(--catalog-ink); font: inherit; font-size: .7rem; font-weight: 750; cursor: pointer; }
+.catalog-ai-lead button.ghost { color: var(--catalog-ink-soft); background: #eef2f5; }
+.catalog-ai-lead button:disabled { opacity: .6; cursor: wait; }
+.catalog-ai-lead-error { margin: 0; color: #b4232f; font-size: .68rem; }
+.catalog-ai-lockbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 .8rem .65rem; border: 1px solid rgb(200 59 77 / .35); border-radius: .6rem; padding: .55rem .65rem; background: #fff3f4; color: var(--catalog-ink-soft); font-size: .7rem; }
+.catalog-ai-lockbar a { margin-left: auto; border-radius: .45rem; padding: .35rem .55rem; color: #fff; background: #25d366; font-weight: 750; }
+.catalog-ai-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 .8rem .6rem; }
+.catalog-ai-foot .catalog-ai-reset { margin: 0; }
+.catalog-ai-foot a { color: #1a9d4d; font-size: .64rem; font-weight: 750; }
+@media (max-width: 760px) { .catalog-ai-panel { bottom: 4.3rem; max-height: calc(100dvh - 6.5rem); } .catalog-ai-messages { max-height: none; } }

@@ -349,3 +349,15 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Change | The first time a listing's preview picture is made it is saved in storage (`shares/...jpg`, about 65 KB) and every later request, from any country, is a plain file read (app/properties/[slug]/share.jpg/route.ts). Deleting a photo also deletes its preview picture (lib/images.ts). |
 | Why | Without it each region's cache had to build its own copy (2 to 4 seconds); link preview robots give up quickly. |
 | Test result | e2e 36/36 (including delete frees storage). All 70 preview images 200, JPEG, 31 to 109 KB, median 65 KB. |
+
+## 2026-11-28: Website assistant (rebuilt), admin Assistant page, listing writing helper
+
+| Field | Detail |
+| --- | --- |
+| What | The scripted chat bot was replaced by a real assistant (see ASSISTANT.md): listing search from the database, answers about the listing or page the visitor is on, business and FAQ knowledge, compare, similar listings, converter, opening hours, leaving details or a viewing request (becomes a normal enquiry marked "assistant"), WhatsApp hand over, English and Roman Urdu. |
+| Safety | Attacks, private information questions, abuse and off topic messages are stopped before any AI is called: warning 1 of 2, final warning, then a 30 minute lock (per browser and per network address). AI answers are checked before display (no leaks, no foreign links or e-mails, no made up numbers). Without an AI key, or when the AI fails, built in answers are used. |
+| Data | Migration scripts/migration/08-assistant-tables.mjs (assistant_messages, assistant_locks). Questions are stored masked for 90 days, no names or IP addresses, capped at 5,000 rows a day. |
+| Admin | New Admin > Assistant page (counts, topics, per day chart, filters: could not answer, blocked, AI answers). New "Suggest title and description" helper in the add and edit listing forms. `Request an enquiry without email`: staff e-mail handles an empty address. |
+| Free plan care | One small function call per message, no cron or background work, limits per visitor and per address, daily cap on AI answers, capped log. |
+| Also fixed | A database error on a listing page now keeps the last good page instead of caching a wrong "not found" or "noindex" (app/properties/[slug]/page.tsx, one read per render). |
+| Test result | Rules suite 193/193, AI path suite 28/28 (fake AI service), admin suite 27/27, e2e 36/36, admin 32/32, roles 19/19, mobile and desktop screens checked. |

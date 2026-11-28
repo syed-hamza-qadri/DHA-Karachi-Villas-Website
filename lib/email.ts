@@ -46,7 +46,7 @@ export interface EnquiryEmail { name: string; email: string; phone: string; purp
 export function staffEnquiryEmail(e: EnquiryEmail) {
   const rows = [
     row("Name", escapeHtml(e.name)),
-    row("Email", `<a href="mailto:${escapeHtml(e.email)}">${escapeHtml(e.email)}</a>`),
+    row("Email", e.email ? `<a href="mailto:${escapeHtml(e.email)}">${escapeHtml(e.email)}</a>` : "Not given"),
     row("Phone", `<a href="tel:${escapeHtml(e.phone)}">${escapeHtml(e.phone)}</a>`),
     e.purpose ? row("Purpose", escapeHtml(e.purpose)) : "",
     e.propertyType ? row("Property type", escapeHtml(e.propertyType)) : "",

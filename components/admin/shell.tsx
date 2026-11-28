@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
-import { Bell, Building2, CornerDownLeft, ExternalLink, Gauge, LayoutDashboard, LogOut, Mail, MessageSquare, MoreHorizontal, PlusCircle, ScrollText, Search, Users, X } from "lucide-react"
+import { Bell, Bot, Building2, CornerDownLeft, ExternalLink, Gauge, LayoutDashboard, LogOut, Mail, MessageSquare, MoreHorizontal, PlusCircle, ScrollText, Search, Users, X } from "lucide-react"
 import { AdminLogin } from "@/components/admin-login"
 
 type Role = "owner" | "editor"
@@ -26,6 +26,7 @@ const groups: { title: string; items: NavItem[] }[] = [
     { href: "/admin/properties", label: "Properties", icon: Building2, hue: "#2f6fb0", tint: "#e6eff8", tab: true },
     { href: "/admin/emails", label: "Emails", icon: Mail, badge: true, hue: "#c77700", tint: "#fdf1dc", tab: true },
     { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare, hue: "#2f7d4f", tint: "#e5f3eb", tab: true },
+    { href: "/admin/assistant", label: "Assistant", icon: Bot, hue: "#b4477a", tint: "#f8e6ef" },
   ] },
   { title: "Settings", items: [
     { href: "/admin/users", label: "Team access", icon: Users, owner: true, hue: "#6a4fb3", tint: "#eee9f8" },

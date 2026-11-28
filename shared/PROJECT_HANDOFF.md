@@ -196,7 +196,7 @@ Property IDs are free text with mixed formats; keep them as text. Listings keep 
 
 ## Admin dashboard (added 2026-11-27)
 
-Admin lives at /admin (noindex, own sidebar, no public header/footer): Dashboard, Properties (+ add), Emails, Enquiries, Team access (owner only), Activity log, Page speed (developer account only: admin_users.is_developer, protected by a database trigger; created by scripts/migration/07-developer-account.mjs). Mail: Resend send and receive, senders info@dhakv.com (company) and farhan@dhakv.com (personal). Logs: audit_log is written for logins, listing changes, uploads, email sends and user changes. Page speed: first-party beacon into page_metrics. Details: claude-deliverables/CHANGELOG.md, DECISION_LOG.md D-42 to D-46.
+Admin lives at /admin (noindex, own sidebar, no public header/footer): Dashboard, Properties (+ add), Emails, Enquiries, Team access (owner only), Activity log, Assistant (visitor questions), Page speed (developer account only: admin_users.is_developer, protected by a database trigger; created by scripts/migration/07-developer-account.mjs). Mail: Resend send and receive, senders info@dhakv.com (company) and farhan@dhakv.com (personal). Logs: audit_log is written for logins, listing changes, uploads, email sends and user changes. Page speed: first-party beacon into page_metrics. Details: claude-deliverables/CHANGELOG.md, DECISION_LOG.md D-42 to D-46.
 
 ## Immediate recommended next move
 
