@@ -1,0 +1,31 @@
+import sharp from "sharp"
+import { NextResponse } from "next/server"
+import { getPublicProperty } from "@/lib/properties"
+import { r2Configured, r2Get } from "@/lib/r2"
+import { site } from "@/lib/site"
+
+export const runtime = "nodejs"
+
+// The picture shown when a listing link is pasted in WhatsApp, Facebook, LinkedIn or X.
+// Link previews are strict: a small standard JPEG (1200 x 630) served from this site's own address works everywhere,
+// whereas the stored WebP photos can be skipped by some apps. The CDN keeps each result for a day.
+export async function GET(_req: Request, { params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await paramsPromise
+  const fallback = () => NextResponse.redirect(`${site.url}/opengraph-image`, { status: 302, headers: { "Cache-Control": "public, max-age=300" } })
+  const property = await getPublicProperty(slug).catch(() => null)
+  const first = property?.images[0] || property?.image
+  if (!property || !first || !r2Configured()) return fallback()
+
+  // The listing stores a photo address ending in /1600.webp; the 960 px copy is plenty for a 1200 px card.
+  const path = decodeURIComponent(new URL(first, site.url).pathname).replace(/^\/media/, "").replace(/^\//, "")
+  const key = path.replace(/\/1600\.webp$/, "/960.webp")
+  if (!/^(variants|uploads)\/[A-Za-z0-9._\-/]+$/.test(key) || key.includes("..")) return fallback()
+  try {
+    const upstream = await r2Get(key)
+    if (!upstream.ok) return fallback()
+    const jpg = await sharp(Buffer.from(await upstream.arrayBuffer())).rotate().resize(1200, 630, { fit: "cover", position: "attention" }).jpeg({ quality: 78, mozjpeg: true }).toBuffer()
+    return new Response(new Uint8Array(jpg), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800", "X-Content-Type-Options": "nosniff" } })
+  } catch {
+    return fallback()
+  }
+}

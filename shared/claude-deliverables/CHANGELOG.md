@@ -318,3 +318,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | AI and crawler files | `/llms-full.txt` (new, hourly): every current listing with price, location and size. `/llms.txt` links to it. `/manifest.webmanifest` added. |
 | Phones | Hero photos on phones use a 1000 px copy instead of 1900 px (the hero is the largest item and the usual LCP element). |
 | Test result | SEO audit over all 98 sitemap pages: 0 issues (title, description, canonical, og:image, twitter card, one h1, lang en-PK, alt text, JSON-LD valid, no stray noindex, no duplicates). Structured data: RealEstateAgent, WebSite, RealEstateListing 70, BreadcrumbList 77, FAQPage, ItemList. Crawl 98 URLs 0 problems. e2e 36/36, admin 32/32, role tests pass. Note: a stale `.next` cache after changing packages made one local build crash; deleting `.next` fixed it (a clean build, as on Vercel, is fine). |
+
+## 2026-11-28: Link previews for listings (WhatsApp, Facebook, LinkedIn, X)
+
+| Field | Detail |
+| --- | --- |
+| Problem | Listing pages pointed the preview at the stored WebP photo on the media domain. Some apps skip WebP, and a visitor or crawler that cannot yet reach the new media address would get no picture. |
+| Change | New route `/properties/<address>/share.jpg` (app/properties/[slug]/share.jpg/route.ts) makes a 1200 x 630 JPEG of the listing's first photo from this site's own address, about 110 KB (WhatsApp wants under 300 KB). Listing og:image and twitter:image use it. An unknown address or missing photo falls back to the site card. The CDN keeps it for a day. Titles in previews are the short title with the listing id, the description starts with the price and place. |
+| Test result | Local: 200, image/jpeg, 108,997 bytes; metadata shows the JPEG with width 1200, height 630; unknown address redirects to the default card; SEO audit of 98 pages 0 issues; crawl 98 URLs 0 problems. |
