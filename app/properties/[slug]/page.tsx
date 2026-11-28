@@ -39,7 +39,7 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
   const title = { absolute: `${short} | ${displayId(property.id)}` }
   const shareTitle = `${short} | ${displayId(property.id)}`
   const kind = property.type.charAt(0).toUpperCase() + property.type.slice(1)
-  const description = clean(`${kind} ${purpose} in ${property.location}, Karachi. PKR ${priceWords(property.price)}. ${property.description}`, 158)
+  const description = clean(`${kind} ${purpose} in ${property.location}${/karachi/i.test(property.location) ? "" : ", Karachi"}. PKR ${priceWords(property.price)}. ${property.description}`, 158)
   const image = property.images[0] || property.image
   const shareImage = `${site.url}/properties/${property.slug}/share.jpg?v=${Date.parse(property.updatedAt) || 0}`
   const indexable = property.availability === "active" || property.availability === "under_offer"

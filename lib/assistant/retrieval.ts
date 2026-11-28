@@ -217,7 +217,7 @@ export function propertyFacts(p: Property): string {
     `Purpose: ${p.status}. Status: ${p.availability === "active" ? "available" : p.availability === "under_offer" ? "under offer" : p.availability}.`,
     `Price: PKR ${formatPrice(p.price)} (${priceWords(p.price)})${p.status === "For Rent" ? " per month" : ""}. This is the listed asking price; the team confirms the current price.`,
     `Type: ${p.type} (${p.category}).`,
-    `Location: ${p.location}, Karachi.`,
+    `Location: ${p.location}${/karachi/i.test(p.location) ? "" : ", Karachi"}.`,
   ]
   if (p.area) lines.push(`Plot area: ${p.area.trim()}.`)
   if (p.buildingSize) lines.push(`Building size: ${p.buildingSize.trim()}.`)
@@ -253,7 +253,7 @@ export function answerAboutProperty(p: Property, qRaw: string): string | null {
     const bits = [p.area ? `plot area ${p.area.trim()}` : null, p.buildingSize ? `building size ${p.buildingSize.trim()}` : null].filter(Boolean)
     out.push(bits.length ? `The listing gives ${bits.join(" and ")}.` : "The listing does not state the size; the team can confirm it.")
   }
-  if (/\b(where|location|address|street|locality|kahan|kahaan|phase|zone|block|near|nearby)\b/.test(q)) out.push(`It is located at ${p.location}, Karachi. The exact address is shared by the team when you request a viewing.`)
+  if (/\b(where|location|address|street|locality|kahan|kahaan|phase|zone|block|near|nearby)\b/.test(q)) out.push(`It is located at ${p.location}${/karachi/i.test(p.location) ? "" : ", Karachi"}. The exact address is shared by the team when you request a viewing.`)
   if (/\b(status|available|availability|sold|rented|still|under offer|abhi|mojood)\b/.test(q)) out.push(`On the website it is listed as ${p.availability === "active" ? "available" : p.availability === "under_offer" ? "under offer" : p.availability}. The team confirms the current position before a viewing.`)
   if (/\b(sale|rent|rental|kiraya|buy)\b/.test(q) && !out.length) out.push(`This listing is ${p.status.toLowerCase()}.`)
   if (/\b(photo|photos|picture|pictures|image|images|video|videos|tasveer|tasaveer)\b/.test(q)) out.push(`The listing has ${p.images.length} photo${p.images.length === 1 ? "" : "s"}${p.video ? " and a video" : ""} on this page.`)

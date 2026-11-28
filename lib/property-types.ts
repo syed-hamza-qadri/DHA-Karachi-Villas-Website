@@ -49,8 +49,11 @@ export function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-PK", { style: "decimal", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(price)
 }
 
+// "15.5 Crore", "20 Crore", "75 Lakh". Only zeros AFTER the decimal point are dropped
+// (the old version also dropped the zero of 20, 30 or 80, so an 80 Crore house read "8 Crore" in search snippets).
+const short = (n: number) => String(parseFloat(n.toFixed(2)))
 export function priceWords(price: number): string {
-  if (price >= 10_000_000) return `${(price / 10_000_000).toFixed(price % 10_000_000 === 0 ? 0 : 2).replace(/\.?0+$/, "")} Crore`
-  if (price >= 100_000) return `${(price / 100_000).toFixed(price % 100_000 === 0 ? 0 : 2).replace(/\.?0+$/, "")} Lakh`
+  if (price >= 10_000_000) return `${short(price / 10_000_000)} Crore`
+  if (price >= 100_000) return `${short(price / 100_000)} Lakh`
   return formatPrice(price)
 }

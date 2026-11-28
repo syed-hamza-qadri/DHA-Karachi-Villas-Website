@@ -361,3 +361,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Free plan care | One small function call per message, no cron or background work, limits per visitor and per address, daily cap on AI answers, capped log. |
 | Also fixed | A database error on a listing page now keeps the last good page instead of caching a wrong "not found" or "noindex" (app/properties/[slug]/page.tsx, one read per render). |
 | Test result | Rules suite 193/193, AI path suite 28/28 (fake AI service), admin suite 27/27, e2e 36/36, admin 32/32, roles 19/19, mobile and desktop screens checked. |
+
+## 2026-11-28: Wrong short prices fixed (found while testing the assistant)
+
+| Field | Detail |
+| --- | --- |
+| Problem | `priceWords()` also dropped the zero of whole numbers: 20, 30, 50, 80 Crore read "2", "3", "5", "8 Crore" (and 20 Lakh read "2 Lakh"). 12 listings were affected in the search result snippet and share description of their page (for example an 80 Crore house said "PKR 8 Crore"). The full price on the page itself was always correct. |
+| Fix | lib/property-types.ts: only zeros after the decimal point are removed. Affected listings: BH1640, BH1950, DC0132, KI6552, IK2842, KS2910, KT3850, KT4925, PH2613, QR3121, RI2550, RM2480. Also "Karachi" is no longer said twice when the location already contains it. |
+| Test result | 155,000,000 gives 15.5 Crore, 220,000,000 gives 22 Crore, 800,000,000 gives 80 Crore, 2,000,000 gives 20 Lakh. The assistant now answers "PKR 200,000,000 (20 Crore)" for QR3121. Full suites pass again (rules 193, admin 27, e2e 36, admin 32). |
