@@ -326,3 +326,10 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Problem | Listing pages pointed the preview at the stored WebP photo on the media domain. Some apps skip WebP, and a visitor or crawler that cannot yet reach the new media address would get no picture. |
 | Change | New route `/properties/<address>/share.jpg` (app/properties/[slug]/share.jpg/route.ts) makes a 1200 x 630 JPEG of the listing's first photo from this site's own address, about 110 KB (WhatsApp wants under 300 KB). Listing og:image and twitter:image use it. An unknown address or missing photo falls back to the site card. The CDN keeps it for a day. Titles in previews are the short title with the listing id, the description starts with the price and place. |
 | Test result | Local: 200, image/jpeg, 108,997 bytes; metadata shows the JPEG with width 1200, height 630; unknown address redirects to the default card; SEO audit of 98 pages 0 issues; crawl 98 URLs 0 problems. |
+
+## 2026-11-28: Link preview shows the whole first photo
+
+| Field | Detail |
+| --- | --- |
+| Change | The share picture (properties/<address>/share.jpg) now shows the complete first photo, centred on a soft darkened copy of itself, instead of cropping it to a banner. The address carries `?v=<last change time>` so an edited listing gets a fresh preview instead of WhatsApp's old one. The picture is created in the background right after a listing is saved (lib/revalidate.ts) so the first person to share it does not wait. |
+| Test result | Local: 200 image/jpeg, 42 to 58 KB, whole photo visible (a portrait photo sits in the middle with soft sides). e2e 36/36, admin 32/32, SEO audit 0 issues. Test mail and counters created by the suites were removed again. |
