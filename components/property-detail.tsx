@@ -112,7 +112,7 @@ export function PropertyDetail({ property }: { property: Property }) {
           <div className="catalog-detail-location"><MapPin size={17} />{property.location}</div>
           <div className="catalog-detail-status"><ShieldCheck size={16} />Current availability to be confirmed</div>
           <hr />
-          <h2>Request a follow-up.</h2>
+          <h2>Request a follow up.</h2>
           <span>A DHA Karachi Villas representative will confirm current status before arranging a viewing.</span>
           <a href={whatsappUrl} target="_blank" rel="noreferrer" className="catalog-detail-whatsapp"><MessageCircle size={18} />WhatsApp the team</a>
           <a href={`tel:${site.phoneTel}`} className="catalog-detail-call"><Phone size={17} />Call {site.phoneDisplay}</a>

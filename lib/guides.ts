@@ -24,7 +24,7 @@ export const guides: Guide[] = [
     slug: "prepare-your-property-for-listing",
     category: "Owner guide",
     title: "What to prepare before listing a DHA property",
-    description: "The essential details that help an owner start a productive property-listing conversation.",
+    description: "The essential details that help an owner start a productive property listing conversation.",
     introduction: "You do not need to prepare everything before first contact. A few accurate basics make the first discussion clearer and help the team understand what you need.",
     sections: [
       { title: "Share accurate property basics", text: "Have the property type, DHA area, size, bedroom/bathroom count, sale or rental intention and a short condition summary ready." },
@@ -41,14 +41,14 @@ export const guides: Guide[] = [
     sections: [
       { title: "Look beyond the main rooms", text: "Consider access, natural light, storage, parking, condition and how each room will be used. Take notes so that different viewings can be compared later." },
       { title: "Ask practical questions", text: "Ask the team about the details relevant to your own search. Any official transfer, membership, legal or authority process should be verified with the relevant authority or qualified professional." },
-      { title: "Take time before deciding", text: "A useful viewing gives you information. If the property is a fit, the team can explain the practical next step and help you arrange a follow-up." },
+      { title: "Take time before deciding", text: "A useful viewing gives you information. If the property is a fit, the team can explain the practical next step and help you arrange a follow up." },
     ],
   },
   {
     slug: "compare-property-details-not-only-price",
     category: "Market note",
     title: "Compare property details, not only the headline price",
-    description: "A market-note approach to comparing DHA Karachi listings without relying on one number alone.",
+    description: "A market note approach to comparing DHA Karachi listings without relying on one number alone.",
     introduction: "A headline price is only one part of a property decision. Comparing the full set of details makes a shortlist more useful and avoids treating different properties as if they were identical.",
     sections: [
       { title: "Compare like with like", text: "Compare properties with a similar purpose, type, location, size and condition. A large difference in one of these details can make a simple price comparison misleading." },

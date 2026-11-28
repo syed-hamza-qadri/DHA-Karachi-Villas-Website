@@ -12,7 +12,7 @@ const csp = [
   `media-src 'self' blob: ${mediaOrigin}`.trim(),
   "font-src 'self' data:",
   "connect-src 'self'",
-  "frame-src 'self'",
+  "frame-src 'self' https://www.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

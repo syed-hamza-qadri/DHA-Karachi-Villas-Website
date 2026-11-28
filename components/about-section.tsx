@@ -37,7 +37,7 @@ export function AboutSection() {
           <div className="space-y-6">
             <Image
               src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1000043929.jpg-gnZXQTzPLmaa9foYZ3ZDFtG1o7KfOf.jpeg"
-              alt="DHA Karachi Villas - Managing Your Space"
+              alt="DHA Karachi Villas, managing your space"
               width={500}
               height={300}
               className="rounded-lg shadow-lg w-full h-auto"

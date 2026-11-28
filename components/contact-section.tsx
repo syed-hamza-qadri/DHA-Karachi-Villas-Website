@@ -13,7 +13,7 @@ export function ContactSection() {
     {
       icon: Mail,
       title: "Email",
-      details: ["dhakarachivillas@gmail.com"],
+      details: ["info@dhakv.com"],
     },
     {
       icon: MapPin,
@@ -23,7 +23,7 @@ export function ContactSection() {
     {
       icon: Clock,
       title: "Business Hours",
-      details: ["Monday - Saturday", "10:00 AM - 8:00 PM"],
+      details: ["Monday to Saturday", "10:00 AM to 8:00 PM"],
     },
   ]
 

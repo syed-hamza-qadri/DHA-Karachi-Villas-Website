@@ -12,7 +12,7 @@ const services = [
   { icon: SearchCheck, title: "Buy with clarity", text: "Search available homes, villas, plots and rentals, then let the team confirm the practical details before you plan a viewing.", action: "Browse properties", href: "/properties" },
   { icon: KeyRound, title: "Rent with confidence", text: "Start with your preferred locality, type and budget. Support is available for families, executives, expatriates and corporate accommodation enquiries once availability is confirmed.", action: "Explore rentals", href: "/houses-for-rent-dha-karachi" },
   { icon: Building2, title: "List your property", text: "Share the essentials of a DHA property you want to sell or rent out. We review the information before agreeing the right route to market.", action: "List a property", href: "/sell" },
-  { icon: ShieldCheck, title: "Property management", text: "For owners who need clearer handling of enquiries, viewings, listing information and day-to-day communication.", action: "Explore management", href: "/property-management" },
+  { icon: ShieldCheck, title: "Property management", text: "For owners who need clearer handling of enquiries, viewings, listing information and day to day communication.", action: "Explore management", href: "/property-management" },
 ]
 
 export default function ServicesPage() {

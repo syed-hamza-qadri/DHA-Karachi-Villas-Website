@@ -5,7 +5,7 @@ export const site = {
   phoneDisplay: "+92 311 1468 222",
   phoneTel: "+923111468222",
   whatsappNumber: "923111468222",
-  email: "dhakarachivillas@gmail.com",
+  email: "info@dhakv.com",
   address: { street: "Bukhari Commercial, DHA Phase 6", city: "Karachi", country: "PK" },
   hours: "Monday to Saturday, 10:00 AM to 8:00 PM",
   social: {

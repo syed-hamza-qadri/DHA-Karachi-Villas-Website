@@ -40,7 +40,7 @@ export default async function AreasPage() {
             </Link>
           })}
         </div>
-        {withKids.length ? <div className="catalog-subareas" aria-label={`${group.title} sub-areas`}>
+        {withKids.length ? <div className="catalog-subareas" aria-label={`${group.title} sub areas`}>
           {withKids.map((area) => <div className="catalog-subareas-row" key={area.slug}>
             <strong>{area.name}</strong>
             {childrenOf(area.slug).map((kid) => <Link className="catalog-chip" href={areaHref(kid.slug)} key={kid.slug}>{chipLabel(area.name, kid.name)}{counts[kid.slug] ? <em>{counts[kid.slug]}</em> : null}</Link>)}

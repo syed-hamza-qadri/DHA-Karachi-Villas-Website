@@ -30,7 +30,7 @@ const services = [
   {
     icon: Headphones,
     title: "24/7 Support",
-    description: "Round-the-clock customer support to assist you throughout your property journey.",
+    description: "Round the clock customer support to assist you throughout your property journey.",
   },
 ]
 

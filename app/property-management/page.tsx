@@ -31,7 +31,7 @@ export default function PropertyManagementPage() {
       <div className="catalog-shell">
         <p>PROPERTY MANAGEMENT</p>
         <h1>Care for your <em>DHA property.</em></h1>
-        <span>Practical property management support for DHA Karachi owners who value clear communication and well-managed next steps.</span>
+        <span>Practical property management support for DHA Karachi owners who value clear communication and well managed next steps.</span>
       </div>
     </section>
 

@@ -129,3 +129,7 @@ Task: owner asked to start the Cloudflare work. Done in the browser pane with th
 ## 2026-11-28 Claude: mobile fixes, WhatsApp, sign-in, developer account
 
 Task: owner listed UI changes (card title size, WhatsApp button, centred social icons, simpler sign-in) and asked for a protected developer account that alone sees Page speed. Done and tested (CHANGELOG, D-60, D-61). Migration 07 was run against Neon before deploy; it is additive. Next person should: add the owner's other staff emails in Team access, and the owner will delete the temporary client account himself after that.
+
+## 2026-11-28 Claude: contact map, card, hyphens, email
+
+Task: owner asked for a map under the contact form (equal heights on PC), What to consider icon and title on one line on phones, no hyphens in text, and info@dhakv.com everywhere with mail verified. Done and tested (CHANGELOG, D-62, D-63). Next person should: nothing pending from this task; the owner is testing live mail threads in the admin mailbox, so do not archive mail you did not create.

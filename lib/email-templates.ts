@@ -24,7 +24,7 @@ export const emailTemplates: EmailTemplate[] = [
   },
   {
     id: "followup",
-    label: "Follow-up",
+    label: "Follow up",
     subject: "Following up on your property search",
     body: "Dear {{name}},\n\nWe are following up on your recent enquiry. Are you still looking for a property in DHA Karachi? We would be glad to share current options that match your requirements.",
   },

@@ -46,7 +46,12 @@ export async function sendMail(input: SendInput): Promise<{ ok: boolean; id?: st
   const text = `${input.body}\n\n${account.signature}`
   const messageId = `<${crypto.randomUUID()}@dhakv.com>`
   const extra: Record<string, string> = { "Message-ID": messageId }
-  if (input.inReplyTo) { extra["In-Reply-To"] = input.inReplyTo; extra["References"] = input.inReplyTo }
+  if (input.inReplyTo) {
+    // Mail apps thread by In-Reply-To plus the References chain, so include the parent's own parent when we know it.
+    const parent = (await query<{ in_reply_to: string | null }>("select in_reply_to from public.emails where message_id = $1 limit 1", [input.inReplyTo]).catch(() => []))[0]
+    extra["In-Reply-To"] = input.inReplyTo
+    extra["References"] = [parent?.in_reply_to, input.inReplyTo].filter(Boolean).join(" ")
+  }
 
   let resendId: string | null = null
   let error: string | null = null
