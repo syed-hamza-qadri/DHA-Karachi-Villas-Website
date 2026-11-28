@@ -15,8 +15,9 @@ export async function PATCH(req: Request, { params: paramsPromise }: { params: P
   const email = normalizeEmail(decodeURIComponent(params.email))
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Invalid update" }, { status: 400, headers: noStore })
-  const target = (await query<{ role: string; active: boolean }>("select role, active from public.admin_users where email = $1", [email]))[0]
+  const target = (await query<{ role: string; active: boolean; is_developer: boolean }>("select role, active, is_developer from public.admin_users where email = $1", [email]))[0]
   if (!target) return NextResponse.json({ error: "User not found" }, { status: 404, headers: noStore })
+  if (target.is_developer) return NextResponse.json({ error: "The developer account is protected and cannot be changed" }, { status: 403, headers: noStore })
   if (email === auth.session.email) return NextResponse.json({ error: "You cannot change your own role or access" }, { status: 400, headers: noStore })
   // There must always be at least one active owner.
   const losesOwner = target.role === "owner" && target.active && (parsed.data.role === "editor" || parsed.data.active === false)

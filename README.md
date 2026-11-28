@@ -51,7 +51,7 @@ Everything under `/admin` (noindex) needs a staff sign-in: enter an allow-listed
 | `/admin/enquiries` | Website enquiries (also emailed to the team) |
 | `/admin/users` | Owner only: give or remove access, change role, last sign-in |
 | `/admin/activity` | Audit log: sign-ins, listing changes, uploads, email sends, user changes |
-| `/admin/performance` | Real-visitor page speed (TTFB, LCP, load) per page type, from a first-party beacon (no cookies) |
+| `/admin/performance` | Real-visitor page speed (TTFB, LCP, load) per page type, from a first-party beacon (no cookies). Visible to the developer account only |
 
 Optional instant inbound mail: set `RESEND_WEBHOOK_SECRET` and add a Resend webhook for `email.received` pointing to `/api/webhooks/resend`. Without it, use "Check for new mail".
 

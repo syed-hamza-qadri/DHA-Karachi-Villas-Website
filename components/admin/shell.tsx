@@ -9,7 +9,7 @@ import { Bell, Building2, CornerDownLeft, ExternalLink, Gauge, LayoutDashboard, 
 import { AdminLogin } from "@/components/admin-login"
 
 type Role = "owner" | "editor"
-interface AdminContext { email: string; role: Role; unread: number; refreshBadges: () => void; logout: () => Promise<void> }
+interface AdminContext { email: string; role: Role; developer: boolean; unread: number; refreshBadges: () => void; logout: () => Promise<void> }
 const Ctx = createContext<AdminContext | null>(null)
 export const useAdmin = () => {
   const c = useContext(Ctx)
@@ -18,7 +18,7 @@ export const useAdmin = () => {
 }
 
 type Icon = LucideIcon
-interface NavItem { href: string; label: string; icon: Icon; exact?: boolean; badge?: boolean; owner?: boolean; hue: string; tint: string; tab?: boolean }
+interface NavItem { href: string; label: string; icon: Icon; exact?: boolean; badge?: boolean; owner?: boolean; developer?: boolean; hue: string; tint: string; tab?: boolean }
 // Each page gets its own colour so the menu is easy to scan at a glance.
 const groups: { title: string; items: NavItem[] }[] = [
   { title: "Overview", items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, hue: "#c83b4d", tint: "#fdecee", tab: true }] },
@@ -30,7 +30,7 @@ const groups: { title: string; items: NavItem[] }[] = [
   { title: "Settings", items: [
     { href: "/admin/users", label: "Team access", icon: Users, owner: true, hue: "#6a4fb3", tint: "#eee9f8" },
     { href: "/admin/activity", label: "Activity log", icon: ScrollText, hue: "#667789", tint: "#eef2f5" },
-    { href: "/admin/performance", label: "Page speed", icon: Gauge, hue: "#0f8f8f", tint: "#e0f3f3" },
+    { href: "/admin/performance", label: "Page speed", icon: Gauge, developer: true, hue: "#0f8f8f", tint: "#e0f3f3" },
   ] },
 ]
 const allItems = groups.flatMap((g) => g.items)
@@ -88,7 +88,7 @@ function Palette({ items, onClose, onSignOut }: { items: NavItem[]; onClose: () 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || ""
   const [state, setState] = useState<"checking" | "in" | "out">("checking")
-  const [me, setMe] = useState<{ email: string; role: Role } | null>(null)
+  const [me, setMe] = useState<{ email: string; role: Role; developer: boolean } | null>(null)
   const [unread, setUnread] = useState(0)
   const [more, setMore] = useState(false)
   const [search, setSearch] = useState(false)
@@ -99,7 +99,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void fetch("/api/admin/me", { cache: "no-store" }).then((r) => r.json()).then((d) => {
-      if (d?.authenticated) { setMe({ email: d.email, role: d.role }); setState("in"); refreshBadges() } else setState("out")
+      if (d?.authenticated) { setMe({ email: d.email, role: d.role, developer: !!d.developer }); setState("in"); refreshBadges() } else setState("out")
     }).catch(() => setState("out"))
   }, [refreshBadges])
   useEffect(() => { setMore(false); setSearch(false) }, [pathname])
@@ -117,16 +117,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [])
 
   if (state === "checking") return <div className="grid min-h-screen place-items-center bg-[#f5f7f9]"><div className="h-10 w-10 animate-spin rounded-full border-b-2 border-[#c83b4d]" /></div>
-  if (state === "out" || !me) return <AdminLogin onSuccess={(role) => { void fetch("/api/admin/me", { cache: "no-store" }).then((r) => r.json()).then((d) => { setMe({ email: d.email, role }); setState("in"); refreshBadges() }) }} />
+  if (state === "out" || !me) return <AdminLogin onSuccess={(role) => { void fetch("/api/admin/me", { cache: "no-store" }).then((r) => r.json()).then((d) => { setMe({ email: d.email, role, developer: !!d.developer }); setState("in"); refreshBadges() }) }} />
 
-  const visible = allItems.filter((n) => !n.owner || me.role === "owner")
+  const allowed = (n: NavItem) => (!n.owner || me.role === "owner") && (!n.developer || me.developer)
+  const visible = allItems.filter(allowed)
   const isActive = (n: NavItem) => (n.exact ? pathname === n.href : pathname.startsWith(n.href))
   const initial = me.email.charAt(0).toUpperCase()
 
   const NavList = (
     <div className="flex-1 overflow-y-auto px-3 py-2">
       {groups.map((g) => {
-        const items = g.items.filter((n) => !n.owner || me.role === "owner")
+        const items = g.items.filter(allowed)
         if (!items.length) return null
         return (
           <div key={g.title} className="mb-4">
@@ -155,7 +156,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="border-t border-[#e8edf1] p-3">
       <div className="flex items-center gap-3 rounded-2xl bg-[#f6f8fa] p-2.5">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#142b3a] text-sm font-bold text-white">{initial}</span>
-        <div className="min-w-0 flex-1 leading-tight"><div className="truncate text-xs font-semibold text-[#142b3a]" title={me.email}>{me.email}</div><div className="text-[11px] capitalize text-[#667789]">{me.role}</div></div>
+        <div className="min-w-0 flex-1 leading-tight"><div className="truncate text-xs font-semibold text-[#142b3a]" title={me.email}>{me.email}</div><div className="text-[11px] capitalize text-[#667789]">{me.developer ? "Developer" : me.role}</div></div>
         <button type="button" onClick={logout} aria-label="Sign out" title="Sign out" className="rounded-xl p-2 text-[#667789] transition hover:bg-white hover:text-[#c83b4d]"><LogOut size={16} /></button>
       </div>
       <Link href="/" target="_blank" className="mt-2 flex items-center gap-2 px-2 py-1.5 text-xs text-[#667789] transition hover:text-[#142b3a]"><ExternalLink size={14} />View website</Link>
@@ -171,7 +172,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const tabs = allItems.filter((n) => n.tab)
   return (
-    <Ctx.Provider value={{ email: me.email, role: me.role, unread, refreshBadges, logout }}>
+    <Ctx.Provider value={{ email: me.email, role: me.role, developer: me.developer, unread, refreshBadges, logout }}>
       <div className="adm min-h-screen bg-[#f5f7f9] text-[#142b3a]">
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#e8edf1] bg-white lg:flex" aria-label="Admin navigation">{Brand}{NavList}{Profile}</aside>
 

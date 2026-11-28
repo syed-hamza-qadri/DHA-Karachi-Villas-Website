@@ -117,7 +117,7 @@ export function PropertyDetail({ property }: { property: Property }) {
           <a href={whatsappUrl} target="_blank" rel="noreferrer" className="catalog-detail-whatsapp"><MessageCircle size={18} />WhatsApp the team</a>
           <a href={`tel:${site.phoneTel}`} className="catalog-detail-call"><Phone size={17} />Call {site.phoneDisplay}</a>
           <Link href={`/contact?property=${encodeURIComponent(displayId(property.id))}`} className="catalog-detail-contact">Send an enquiry <ArrowUpRight size={16} /></Link>
-          <div style={{ display: "flex", gap: ".6rem", marginTop: "1rem" }}>
+          <div style={{ display: "flex", justifyContent: "center", gap: ".9rem", marginTop: "1rem" }}>
             <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="DHA Karachi Villas on Facebook"><Facebook size={18} /></a>
             <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="DHA Karachi Villas on Instagram"><Instagram size={18} /></a>
           </div>

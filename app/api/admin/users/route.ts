@@ -13,7 +13,7 @@ const noStore = { "Cache-Control": "no-store" }
 export async function GET(req: Request) {
   const auth = await authorize(req, { owner: true })
   if ("response" in auth) return auth.response
-  const users = await query("select email, role, active, created_at, created_by, last_login_at from public.admin_users order by created_at")
+  const users = await query("select email, role, active, created_at, created_by, last_login_at, is_developer from public.admin_users order by created_at")
   return NextResponse.json({ users, me: auth.session.email }, { headers: noStore })
 }
 

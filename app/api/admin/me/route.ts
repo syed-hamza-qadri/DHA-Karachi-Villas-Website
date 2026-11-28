@@ -9,5 +9,5 @@ export async function GET() {
   const headers = { "Cache-Control": "no-store" }
   if (!hasDb()) return NextResponse.json({ configured: false, authenticated: false }, { headers })
   const session = await getAdminSession().catch(() => null)
-  return NextResponse.json(session ? { configured: true, authenticated: true, email: session.email, role: session.role } : { configured: true, authenticated: false }, { headers })
+  return NextResponse.json(session ? { configured: true, authenticated: true, email: session.email, role: session.role, developer: session.developer } : { configured: true, authenticated: false }, { headers })
 }

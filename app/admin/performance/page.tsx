@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react"
 import { Card, Empty, gradeLcp, palette } from "@/components/admin/charts"
+import { useAdmin } from "@/components/admin/shell"
 
 interface P { path: string; samples: number; ttfb: number | null; lcp_p75: number | null; load: number | null; mobile: number }
 const sec = (ms: number | null) => (ms == null ? "-" : `${(ms / 1000).toFixed(2)} s`)
 
 export default function PerformancePage() {
+  const { developer } = useAdmin()
   const [days, setDays] = useState(7)
   const [pages, setPages] = useState<P[] | null>(null)
-  useEffect(() => { setPages(null); void fetch(`/api/admin/performance?days=${days}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => setPages(d?.pages ?? [])).catch(() => setPages([])) }, [days])
+  useEffect(() => { if (!developer) return; setPages(null); void fetch(`/api/admin/performance?days=${days}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => setPages(d?.pages ?? [])).catch(() => setPages([])) }, [days, developer])
   const total = pages?.reduce((a, p) => a + p.samples, 0) ?? 0
+  if (!developer) return <div className="rounded-2xl border border-slate-200 bg-white p-8"><h1 className="text-xl font-semibold">Not available</h1><p className="mt-2 text-sm text-[#667789]">This page is only for the developer account.</p></div>
 
   return (
     <div className="space-y-5">

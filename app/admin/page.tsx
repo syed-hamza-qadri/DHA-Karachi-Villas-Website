@@ -38,7 +38,7 @@ const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good 
 type Icon = LucideIcon
 
 export default function DashboardPage() {
-  const { role } = useAdmin()
+  const { role, developer } = useAdmin()
   const [d, setD] = useState<Dash | null>(null)
   const [err, setErr] = useState("")
   const [trend, setTrend] = useState<"listings" | "enquiries">("listings")
@@ -63,7 +63,7 @@ export default function DashboardPage() {
   if (d.mail.unread > 0) todo.push({ text: `${d.mail.unread} unread ${d.mail.unread === 1 ? "email" : "emails"}`, href: "/admin/emails", tone: palette.coral, tint: "#fdecee", icon: Mail })
   if (d.mail.failed > 0) todo.push({ text: `${d.mail.failed} ${d.mail.failed === 1 ? "email" : "emails"} could not be sent`, href: "/admin/emails", tone: palette.coral, tint: "#fdecee", icon: AlertTriangle })
   if (pct >= 70) todo.push({ text: `Storage is ${pct.toFixed(0)}% full. Delete old or sold listings`, href: "/admin/properties", tone: palette.coral, tint: "#fdecee", icon: AlertTriangle })
-  if (slow > 0) todo.push({ text: `${slow} ${slow === 1 ? "page is" : "pages are"} loading slowly`, href: "/admin/performance", tone: palette.coral, tint: "#fdecee", icon: Gauge })
+  if (developer && slow > 0) todo.push({ text: `${slow} ${slow === 1 ? "page is" : "pages are"} loading slowly`, href: "/admin/performance", tone: palette.coral, tint: "#fdecee", icon: Gauge })
 
   const donut = split === "status"
     ? { value: p.total, label: "properties", slices: [
@@ -143,9 +143,9 @@ export default function DashboardPage() {
             </li>
             <li className="flex items-center justify-between"><span className="font-semibold">Activity log</span><span className="rounded-full bg-[#e5f3eb] px-2.5 py-0.5 text-xs font-semibold text-[#2f7d4f]">On · {d.logs.total} events</span></li>
             <li className="flex items-center justify-between"><span className="font-semibold">Team</span>{role === "owner" ? <Link href="/admin/users" className="text-[#142b3a] hover:underline">{d.users} {d.users === 1 ? "person" : "people"}</Link> : <span>{d.users} people</span>}</li>
-            <li className="flex items-center justify-between"><span className="font-semibold">Page speed</span>
+            {developer ? <li className="flex items-center justify-between"><span className="font-semibold">Page speed</span>
               {d.perf.length ? <Link href="/admin/performance" className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white" style={{ background: slow ? palette.amber : palette.green }}>{slow ? `${slow} slow` : gradeLcp(d.perf[0].lcp_p75).label}</Link> : <span className="text-xs text-[#667789]">Waiting for visitors</span>}
-            </li>
+            </li> : null}
           </ul>
         </Card>
       </div>

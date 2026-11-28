@@ -4,7 +4,7 @@ import Link from "next/link"
 import { BotMessageSquare, MessageCircle, RotateCcw, Send, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { areaHref, areas } from "@/lib/locations"
-import { site } from "@/lib/site"
+import { site, whatsappLink } from "@/lib/site"
 
 type ChatMessage = {
   role: "assistant" | "visitor"
@@ -120,6 +120,9 @@ export function AiAssistant() {
       <form className="catalog-ai-composer" onSubmit={(event) => { event.preventDefault(); submit() }}><input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={isTyping ? "DHA Assistant is typing..." : "Type your question"} aria-label="Ask DHA Assistant" disabled={isTyping} /><button type="submit" aria-label="Send message" disabled={isTyping}><Send size={17} /></button></form>
       <button type="button" className="catalog-ai-reset" onClick={reset}><RotateCcw size={13} />Start over</button>
     </div> : null}
+    <a className="catalog-wa" href={whatsappLink("Hello DHA Karachi Villas, I would like to enquire about a property.")} target="_blank" rel="noopener noreferrer" aria-label="Chat with DHA Karachi Villas on WhatsApp">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 2C6.52 2 2.05 6.47 2.05 11.99c0 1.76.46 3.48 1.34 4.99L2 22l5.14-1.35a9.95 9.95 0 0 0 4.9 1.25h.01c5.52 0 9.99-4.47 9.99-9.99C22.04 6.47 17.56 2 12.04 2zm0 18.15h-.01a8.3 8.3 0 0 1-4.23-1.16l-.3-.18-3.05.8.82-2.97-.2-.31a8.3 8.3 0 0 1-1.27-4.42c0-4.58 3.73-8.31 8.31-8.31 2.22 0 4.3.87 5.87 2.44a8.26 8.26 0 0 1 2.43 5.88c0 4.58-3.73 8.31-8.37 8.31z" /></svg>
+    </a>
     <button className="catalog-ai-assistant" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close DHA Assistant" : "Open DHA Assistant"} aria-expanded={open} data-label={open ? "Close assistant" : "Ask DHA Assistant"}>
       <span className="catalog-ai-orb" aria-hidden="true"><MessageCircle size={23} strokeWidth={1.9} /></span>
     </button>

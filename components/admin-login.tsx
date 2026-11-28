@@ -48,15 +48,15 @@ export function AdminLogin({ onSuccess }: { onSuccess: (role: "owner" | "editor"
         <CardContent className="p-8">
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-gradient-to-br from-primary to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4"><Lock className="h-8 w-8 text-white" /></div>
-            <h1 className="text-2xl font-bold text-slate-900 mb-2">Admin sign in</h1>
-            <p className="text-slate-600">{step === "email" ? "Enter your staff email. We will send you a 6-digit code." : message}</p>
+            <h1 className="text-2xl font-bold text-slate-900 mb-2">Sign in</h1>
+            {step === "code" ? <p className="text-slate-600">{message}</p> : null}
           </div>
 
           {step === "email" ? (
             <form onSubmit={requestCode} className="space-y-6">
               <div>
-                <Label htmlFor="admin-email" className="text-sm font-medium text-slate-700">Email</Label>
-                <Input id="admin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1 rounded-xl" required />
+                <Label htmlFor="admin-email" className="sr-only">Email</Label>
+                <Input id="admin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="rounded-xl" required />
               </div>
               {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
               <Button type="submit" disabled={busy} className="w-full bg-gradient-to-r from-primary to-red-500 text-white rounded-xl py-3 font-semibold">{busy ? "Sending code..." : "Send code"}</Button>

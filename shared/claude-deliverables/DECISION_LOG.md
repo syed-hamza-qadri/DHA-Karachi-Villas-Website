@@ -61,3 +61,5 @@
 | D-57 | 2026-11-27 | Directory shows 18 per page | 12 (before) or 24 | Fills six full rows of three; 24 would delay first paint on phones |
 | D-58 | 2026-11-28 | Website records stay DNS only; only media.dhakv.com goes through Cloudflare's cache | Proxy everything | The site is on Vercel, which advises against stacking another proxy; the media subdomain gets the CDN benefit without touching the site or mail |
 | D-59 | 2026-11-28 | Keep the /media gateway as an automatic fallback for photos | Remove it after the switch | Name-server changes take up to 48 hours to reach every network; the fallback makes the switch safe for everyone and also covers any future CDN outage |
+| D-60 | 2026-11-28 | Developer account is a flag in the database, protected by a trigger, and the address is not in the source code | Environment variable; hard-coded address | Cannot be removed even by another owner or a coding mistake; no personal address in Git; works without redeploying |
+| D-61 | 2026-11-28 | Page speed is hidden from everyone except the developer, on screen and at the API | Hide the menu item only | A hidden link alone still lets anyone open the page or call the API |

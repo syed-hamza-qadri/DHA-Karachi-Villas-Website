@@ -274,3 +274,14 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Site | Vercel variable NEXT_PUBLIC_MEDIA_BASE_URL = https://media.dhakv.com (Production only). Content-Security-Policy follows it automatically |
 | Safety net | components/media-image.tsx: if a photo cannot be loaded from the media domain (for example a visitor's network still holds the old name-server information for up to 48 hours), the same photo is requested from the site's own /media gateway; only if that fails too is the placeholder shown. Found and fixed during testing: a failure that happened before the page finished loading was not noticed, so the effect now also checks the photo's state on arrival |
 | Test result | public suite 22/22, crawl 98 URLs 0 problems, gallery switches 13 to 24 ms, fallback test: with the media domain unreachable all 9 cards still showed their photos through /media |
+
+## 2026-11-28: Mobile fixes, WhatsApp button, simpler sign-in, protected developer account
+
+| Field | Detail |
+| --- | --- |
+| Mobile | About page "Why choose us" card titles and the property page "Request a follow-up" title were inheriting the large section heading size on phones; they now use their own card size (app/globals.css). The Facebook and Instagram icons in the property summary card are centred. |
+| WhatsApp | Green WhatsApp button above the assistant button, bottom right on every page, opens a chat with a short pre-filled message; it hides while the assistant panel is open (components/ai-assistant.tsx). |
+| Sign-in | Page title is "Sign in"; the explanatory line and the Email label are gone. Only an Email box and "Send code" remain (the code step is unchanged) (components/admin-login.tsx). |
+| Developer account | New column admin_users.is_developer (scripts/migration/07-developer-account.mjs). One account only, always an active owner, cannot be removed, deactivated or demoted: enforced by a database trigger, and the Team page and API also refuse it. The address is passed in when the script runs and is not stored in the code. |
+| Page speed | Only the developer account sees the Page speed menu item, page, dashboard row and "pages are loading slowly" alert. The API returns 403 to everyone else and the dashboard API sends no speed data to other accounts (lib/admin-auth.ts, lib/dashboard.ts, app/api/admin/*). Everyone else keeps every other page. |
+| Test result | Role suite 18/19 (the one miss was a test artefact: the dashboard lists the top 8 pages and my 1-sample test row was not among them; developer data present), e2e 36/36, admin suite 32/32 (old check updated: ordinary owner now gets 403 on page speed), real-browser check: editor sidebar has no Team access or Page speed, developer sees both, protected row shows "Protected". Trigger tests: delete, deactivate, demote and un-flag all blocked. |

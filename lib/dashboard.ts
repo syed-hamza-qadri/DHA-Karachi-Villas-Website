@@ -15,7 +15,8 @@ export async function pagePerformance(days = 7, limit = 40): Promise<PagePerf[]>
   )
 }
 
-export async function dashboardData() {
+// Page-speed numbers are developer-only: everyone else gets an empty list.
+export async function dashboardData(includePerf = false) {
   const [props, byType, byArea, monthly, enq, enqDaily, mail, users, storage, audit, recentEnq, perf, logInfo] = await Promise.all([
     one<Record<string, number>>(`select count(*)::int total,
         count(*) filter (where availability='active')::int active, count(*) filter (where availability='under_offer')::int under_offer,
@@ -39,7 +40,7 @@ export async function dashboardData() {
     one<{ bytes: string; images: number; variants: number }>("select coalesce(sum(bytes),0)::bigint bytes, count(*) filter (where kind='original')::int images, count(*) filter (where kind='variant')::int variants from public.media"),
     query("select at, actor, action, entity, entity_id from public.audit_log order by at desc limit 8"),
     query("select id, created_at, name, purpose, status from public.enquiries order by created_at desc limit 5"),
-    pagePerformance(7, 8),
+    includePerf ? pagePerformance(7, 8) : Promise.resolve([] as PagePerf[]),
     one<{ n: number; last: string | null }>("select count(*)::int n, max(at)::text last from public.audit_log"),
   ])
   // cumulative listings over time

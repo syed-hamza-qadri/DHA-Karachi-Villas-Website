@@ -125,3 +125,7 @@ Task: owner asked for friendly links instead of ids, more SEO/AEO/GEO, 6 on home
 ## 2026-11-28 Claude: Cloudflare
 
 Task: owner asked to start the Cloudflare work. Done in the browser pane with the owner's logins: zone added (Free), records verified against the baseline, owner changed the name servers, R2 custom domain, cache rule, Tiered Cache, Vercel variable, gateway fallback in the image component. Next person should: confirm photos load from media.dhakv.com after 48 hours (cf-cache-status HIT) and keep the fallback.
+
+## 2026-11-28 Claude: mobile fixes, WhatsApp, sign-in, developer account
+
+Task: owner listed UI changes (card title size, WhatsApp button, centred social icons, simpler sign-in) and asked for a protected developer account that alone sees Page speed. Done and tested (CHANGELOG, D-60, D-61). Migration 07 was run against Neon before deploy; it is additive. Next person should: add the owner's other staff emails in Team access, and the owner will delete the temporary client account himself after that.

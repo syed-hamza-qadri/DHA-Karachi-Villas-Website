@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { UserPlus } from "lucide-react"
 import { useAdmin } from "@/components/admin/shell"
 
-interface U { email: string; role: "owner" | "editor"; active: boolean; created_at: string; created_by: string | null; last_login_at: string | null }
+interface U { email: string; role: "owner" | "editor"; active: boolean; created_at: string; created_by: string | null; last_login_at: string | null; is_developer: boolean }
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" }) : "Never")
 
 export default function UsersPage() {
@@ -51,10 +51,10 @@ export default function UsersPage() {
             {users.map((u) => (
               <tr key={u.email} className={u.active ? "" : "opacity-60"}>
                 <td className="px-4 py-3 font-medium">{u.email}{u.email === me ? <span className="ml-2 rounded bg-[#eef2f5] px-1.5 py-0.5 text-[11px] font-normal">you</span> : null}</td>
-                <td className="px-4 py-3">{u.email === me ? <span className="capitalize">{u.role}</span> : <select value={u.role} onChange={(e) => update(u, { role: e.target.value })} className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm"><option value="editor">Editor</option><option value="owner">Owner</option></select>}</td>
+                <td className="px-4 py-3">{u.is_developer ? <span>Developer</span> : u.email === me ? <span className="capitalize">{u.role}</span> : <select value={u.role} onChange={(e) => update(u, { role: e.target.value })} className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm"><option value="editor">Editor</option><option value="owner">Owner</option></select>}</td>
                 <td className="px-4 py-3 text-[#667789]">{fmt(u.last_login_at)}</td>
                 <td className="px-4 py-3 text-[#667789]">{u.created_by ?? "System"}</td>
-                <td className="px-4 py-3">{u.email === me ? <span className="text-[#2f7d4f]">Active</span> : <button type="button" onClick={() => update(u, { active: !u.active })} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${u.active ? "border border-red-300 text-red-700" : "bg-[#2f7d4f] text-white"}`}>{u.active ? "Remove access" : "Restore access"}</button>}</td>
+                <td className="px-4 py-3">{u.is_developer ? <span className="rounded-lg bg-[#eef2f5] px-3 py-1.5 text-xs font-semibold text-[#4c5f70]">Protected</span> : u.email === me ? <span className="text-[#2f7d4f]">Active</span> : <button type="button" onClick={() => update(u, { active: !u.active })} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${u.active ? "border border-red-300 text-red-700" : "bg-[#2f7d4f] text-white"}`}>{u.active ? "Remove access" : "Restore access"}</button>}</td>
               </tr>
             ))}
           </tbody>
