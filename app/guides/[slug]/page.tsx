@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await paramsPromise
   const guide = getGuide(params.slug)
-  return guide ? { title: guide.title, description: guide.description } : { title: "Guide not found" }
+  return guide ? { title: guide.title.length + 21 <= 65 ? guide.title : { absolute: guide.title }, description: guide.description } : { title: "Guide not found" }
 }
 
 export default async function GuideArticlePage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {

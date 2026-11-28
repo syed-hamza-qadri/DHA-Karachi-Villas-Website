@@ -776,3 +776,21 @@ img.media-img { transition: opacity .45s ease, filter .6s ease, transform .55s e
 img.media-img.is-pending { opacity: 0; filter: blur(10px); transform: scale(1.03); }
 @media (scripting: none) { img.media-img.is-pending { opacity: 1; filter: none; transform: none; } .media-loader { display: none; } }
 @media (prefers-reduced-motion: reduce) { .media-loader { animation-duration: 2s; } img.media-img { transition: opacity .2s ease; } }
+
+/* Phones get a smaller copy of each hero photo (it is the largest thing on the page, so it sets how fast the page feels). */
+@media (max-width: 760px) {
+  .catalog-hero { background: linear-gradient(110deg, rgb(20 43 58 / .98), rgb(39 68 87 / .91) 51%, rgb(120 48 61 / .72)), url("https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-help-section { background: linear-gradient(rgb(244 246 248 / .9), rgb(244 246 248 / .92)), url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-page-hero { background: linear-gradient(104deg, rgb(20 43 58 / .93), rgb(39 68 87 / .86) 53%, rgb(120 48 61 / .76)), url("https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-about-hero { background: linear-gradient(104deg, rgb(20 43 58 / .93), rgb(39 68 87 / .86) 53%, rgb(120 48 61 / .76)), url("https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-contact-hero { background: linear-gradient(104deg, rgb(20 43 58 / .93), rgb(39 68 87 / .86) 53%, rgb(120 48 61 / .76)), url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-story-section { background: linear-gradient(rgb(244 246 248 / .92), rgb(244 246 248 / .95)), url("https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-cta { background: linear-gradient(104deg, rgb(20 43 58 / .93), rgb(39 68 87 / .86) 53%, rgb(120 48 61 / .76)), url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-management-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .85) 53%, rgb(120 48 61 / .72)), url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-services-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .86) 53%, rgb(120 48 61 / .72)), url("https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-sell-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .84) 53%, rgb(120 48 61 / .74)), url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-areas-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .85) 53%, rgb(120 48 61 / .74)), url("https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-faq-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .84) 53%, rgb(120 48 61 / .73)), url("https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-privacy-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .84) 53%, rgb(120 48 61 / .73)), url("https://images.unsplash.com/photo-1600585152915-d208bec867a1?auto=format&fit=crop&w=1000&q=72") center / cover; }
+  .catalog-guides-hero { background: linear-gradient(104deg, rgb(20 43 58 / .94), rgb(39 68 87 / .84) 53%, rgb(120 48 61 / .73)), url("https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1000&q=72") center / cover; }
+}

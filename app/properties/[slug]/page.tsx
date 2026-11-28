@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation"
 import { PropertyDetail } from "@/components/property-detail"
 import { ancestorsOf, areaHref, getArea } from "@/lib/locations"
 import { getPublicProperty, listPropertyIds, priceWords } from "@/lib/properties"
+import { displayId } from "@/lib/slug"
 import { site } from "@/lib/site"
 
 export const revalidate = 300
@@ -27,8 +28,13 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
   const hasPurpose = /\bfor (sale|rent)\b/i.test(property.title)
   const placeKey = property.location.toLowerCase().split(/[\s,]+/).filter(Boolean).slice(0, 3).join(" ")
   const hasPlace = placeKey.length > 0 && property.title.toLowerCase().includes(placeKey)
-  const title = `${property.title}${hasPurpose ? "" : ` ${purpose}`}${hasPlace ? "" : ` in ${property.location}`}`
-  const description = clean(`${property.type} ${purpose} in ${property.location}, Karachi. PKR ${priceWords(property.price)}. ${property.description}`, 158)
+  const full = `${property.title}${hasPurpose ? "" : ` ${purpose}`}${hasPlace ? "" : ` in ${property.location}`}`
+  // Search results show about 60 characters: shorten at a word, keep the listing id so every title is unique.
+  const short = full.length <= 48 ? full : full.slice(0, 49).replace(/\s+\S*$/, "").replace(/\s+(for|in|at|of|and|with|the)$/i, "")
+  const title = { absolute: `${short} | ${displayId(property.id)}` }
+  const shareTitle = `${short} | ${displayId(property.id)}`
+  const kind = property.type.charAt(0).toUpperCase() + property.type.slice(1)
+  const description = clean(`${kind} ${purpose} in ${property.location}, Karachi. PKR ${priceWords(property.price)}. ${property.description}`, 158)
   const image = property.images[0] || property.image
   const indexable = property.availability === "active" || property.availability === "under_offer"
   return {
@@ -36,8 +42,8 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
     description,
     alternates: { canonical: `/properties/${property.slug}` },
     robots: { index: indexable, follow: true },
-    openGraph: { title, description, type: "website", url: `/properties/${property.slug}`, images: image ? [{ url: image, width: 1600, height: 1100, alt: property.title }] : undefined },
-    twitter: { card: "summary_large_image", title, description, images: image ? [image] : undefined },
+    openGraph: { title: shareTitle, description, type: "website", url: `/properties/${property.slug}`, images: image ? [{ url: image, width: 1600, height: 1100, alt: property.title }] : undefined },
+    twitter: { card: "summary_large_image", title: shareTitle, description, images: image ? [image] : undefined },
   }
 }
 

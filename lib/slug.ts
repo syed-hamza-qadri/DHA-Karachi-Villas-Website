@@ -24,3 +24,7 @@ export function makeSlug(title: string, id: string) {
   const tail = slugify(displayId(id)) || "listing"
   return head ? `${head}-${tail}` : tail
 }
+
+/** Listings are often pasted from social media with decorative letters (bold or squared alphabets, full width digits).
+ *  Search engines, screen readers and AI tools read those as symbols, so they are shown and indexed as plain text. */
+export const plain = (text: string) => text.normalize("NFKC").replace(/[ 	]{2,}/g, " ")

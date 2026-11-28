@@ -23,9 +23,10 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
   const area = getArea(params.slug)
   if (!area || hasDedicatedPage(area.slug)) return { title: "Area not found", robots: { index: false } }
   const listings = await listPublicProperties({ areaSlug: area.slug }).catch(() => [])
-  const title = `${area.name} Properties for Sale & Rent`
+  const full = `${area.name} Properties for Sale & Rent`
+  const title = full.length + 21 <= 65 ? full : `${area.name} Properties`
   const description = `Browse houses, villas, plots and rentals in ${area.name}, Karachi. DHA Karachi Villas confirms current availability, pricing and viewings with every enquiry.`
-  return { title, description, alternates: { canonical: `/areas/${area.slug}` }, robots: { index: listings.length > 0, follow: true }, openGraph: { title, description, url: `/areas/${area.slug}` } }
+  return { title, description, alternates: { canonical: `/areas/${area.slug}` }, robots: { index: listings.length > 0, follow: true }, openGraph: { title, description, url: `/areas/${area.slug}`, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "DHA Karachi Villas" }] }, twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] } }
 }
 
 export default async function AreaPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {

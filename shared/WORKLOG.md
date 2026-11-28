@@ -133,3 +133,7 @@ Task: owner listed UI changes (card title size, WhatsApp button, centred social 
 ## 2026-11-28 Claude: contact map, card, hyphens, email
 
 Task: owner asked for a map under the contact form (equal heights on PC), What to consider icon and title on one line on phones, no hyphens in text, and info@dhakv.com everywhere with mail verified. Done and tested (CHANGELOG, D-62, D-63). Next person should: nothing pending from this task; the owner is testing live mail threads in the admin mailbox, so do not archive mail you did not create.
+
+## 2026-11-28 Claude: final audit
+
+Task: owner asked for a full code, security, SEO, AEO, GEO and LLM check, then a clean test data reset. Audit and fixes done (CHANGELOG, D-65 to D-67); data reset recorded separately below once done.

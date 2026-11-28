@@ -8,7 +8,7 @@ export const revalidate = 600
 
 export const metadata: Metadata = {
   title: "Explore DHA Karachi and Clifton Areas",
-  description: "Explore property by area: DHA Phases 1 to 8 including extensions and zones, Clifton blocks, Bath Island and Civil Lines. Speak to DHA Karachi Villas to confirm current availability.",
+  description: "Explore property by area: DHA Phases 1 to 8 with extensions and zones, Clifton blocks, Bath Island and Civil Lines. Ask the team to confirm availability.",
   alternates: { canonical: "/areas" },
 }
 

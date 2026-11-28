@@ -6,7 +6,7 @@ import type { Availability, Property } from "@/lib/property-types"
 
 export * from "@/lib/property-types"
 
-import { makeSlug } from "@/lib/slug"
+import { makeSlug, plain } from "@/lib/slug"
 
 const r2Enabled = () => Boolean(process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID)
 const num = (v: unknown): number | null => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null)
@@ -24,15 +24,15 @@ export function mapPropertyRecord(row: Record<string, unknown>): Property {
   return {
     id: String(row.id ?? ""),
     slug: (typeof row.slug === "string" && row.slug) || makeSlug(String(row.title ?? "Untitled property"), String(row.id ?? "")),
-    title: String(row.title ?? "Untitled property"),
+    title: plain(String(row.title ?? "Untitled property")).trim(),
     price: num(row.price) ?? 0,
-    location: String(row.location ?? "DHA Karachi").trim(),
+    location: plain(String(row.location ?? "DHA Karachi")).trim(),
     image: main ? imageUrl(main, enabled) : null,
     images,
     type: String(row.type ?? "Property"),
     status: row.status === "For Rent" ? "For Rent" : "For Sale",
     category: row.category === "commercial" ? "commercial" : "residential",
-    description: String(row.description ?? ""),
+    description: plain(String(row.description ?? "")),
     bedrooms: num(row.bedrooms),
     bathrooms: num(row.bathrooms),
     area: typeof row.area === "string" ? row.area : null,
@@ -41,7 +41,7 @@ export function mapPropertyRecord(row: Record<string, unknown>): Property {
     parkingSpaces: num(row.parking_spaces) ?? undefined,
     zoning: typeof row.zoning === "string" ? row.zoning : undefined,
     leaseTerm: typeof row.lease_term === "string" ? row.lease_term : undefined,
-    features: strArray(row.features),
+    features: strArray(row.features).map(plain),
     created_at: iso(row.created_at),
     availability,
     areaSlug: typeof row.area_slug === "string" && row.area_slug ? row.area_slug : detectArea(String(row.location ?? "")),

@@ -19,6 +19,7 @@
 - [List your property](https://www.dhakv.com/sell) and [property management](https://www.dhakv.com/property-management)
 - [Buying and renting guides](https://www.dhakv.com/guides)
 - [Frequently asked questions](https://www.dhakv.com/faq)
+- [Current listings as plain text](https://www.dhakv.com/llms-full.txt): every available property with price, location and size, refreshed hourly
 
 ## How listings are written
 - Each listing page is at /properties/<readable-title>-<listing-id> and states price in PKR, area (square yards), bedrooms, bathrooms, location and photos.
