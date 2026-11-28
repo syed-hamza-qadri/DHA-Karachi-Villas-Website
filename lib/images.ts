@@ -51,6 +51,8 @@ export async function deleteImageObjects(ref: string): Promise<number> {
   const original = legacyOriginalKey(ref)
   if (original) keys.push(original)
   await r2Delete(keys)
+  // The link preview picture made from this photo (if one was ever made) goes with it.
+  await r2Delete([`${base.replace(/^(variants|uploads)\//, "shares/")}.jpg`]).catch(() => {})
   await query("delete from public.media where key = any($1::text[])", [keys])
   return keys.length
 }

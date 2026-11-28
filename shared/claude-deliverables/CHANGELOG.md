@@ -341,3 +341,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Problem found | Received mail is pulled from Resend, which keeps its own copy. After the data was cleared, the next sync brought the old test messages back. |
 | Change | `MAIL_SYNC_SINCE` in lib/mail.ts: mail received before the fresh start (2026-11-28 06:20 UTC) is never imported. Real mail after that time is unaffected. |
 | Test result | Sync with Resend: 0 old messages imported, inbox empty. |
+
+## 2026-11-28: Link preview picture is stored after the first time
+
+| Field | Detail |
+| --- | --- |
+| Change | The first time a listing's preview picture is made it is saved in storage (`shares/...jpg`, about 65 KB) and every later request, from any country, is a plain file read (app/properties/[slug]/share.jpg/route.ts). Deleting a photo also deletes its preview picture (lib/images.ts). |
+| Why | Without it each region's cache had to build its own copy (2 to 4 seconds); link preview robots give up quickly. |
+| Test result | e2e 36/36 (including delete frees storage). All 70 preview images 200, JPEG, 31 to 109 KB, median 65 KB. |
