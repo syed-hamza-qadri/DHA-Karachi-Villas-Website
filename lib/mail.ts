@@ -8,6 +8,8 @@ const RESEND = "https://api.resend.com"
 const headers = () => ({ Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" })
 export const mailConfigured = () => Boolean(process.env.RESEND_API_KEY)
 export const MAX_RECIPIENTS = 20
+// Mail received before the fresh start for the client (2026-11-28) belongs to testing and is never imported into the mailbox.
+export const MAIL_SYNC_SINCE = new Date("2026-11-28T06:20:00Z").getTime()
 export const DAILY_SEND_CAP = 80 // keeps us inside Resend's free allowance (100 per day)
 
 export interface SendInput {
@@ -92,8 +94,8 @@ export async function syncInbox(): Promise<{ checked: number; added: number; err
     for (let page = 0; page < 3; page++) {
       const res = await fetch(`${RESEND}/emails/receiving?limit=50${after ? `&after=${after}` : ""}`, { headers: headers() })
       if (!res.ok) return { checked, added, error: `Resend responded ${res.status}` }
-      const list = (await res.json()) as { data?: { id: string }[]; has_more?: boolean }
-      const items = list.data ?? []
+      const list = (await res.json()) as { data?: { id: string; created_at?: string }[]; has_more?: boolean }
+      const items = (list.data ?? []).filter((i) => !(i.created_at && new Date(i.created_at).getTime() < MAIL_SYNC_SINCE))
       checked += items.length
       const known = items.length ? (await query<{ resend_id: string }>("select resend_id from public.emails where resend_id = any($1::text[])", [items.map((i) => i.id)])).map((r) => r.resend_id) : []
       for (const item of items.filter((i) => !known.includes(i.id))) {

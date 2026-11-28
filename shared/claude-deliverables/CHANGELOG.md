@@ -333,3 +333,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | --- | --- |
 | Change | The share picture (properties/<address>/share.jpg) now shows the complete first photo, centred on a soft darkened copy of itself, instead of cropping it to a banner. The address carries `?v=<last change time>` so an edited listing gets a fresh preview instead of WhatsApp's old one. The picture is created in the background right after a listing is saved (lib/revalidate.ts) so the first person to share it does not wait. |
 | Test result | Local: 200 image/jpeg, 42 to 58 KB, whole photo visible (a portrait photo sits in the middle with soft sides). e2e 36/36, admin 32/32, SEO audit 0 issues. Test mail and counters created by the suites were removed again. |
+
+## 2026-11-28: Old test mail can no longer return to the mailbox
+
+| Field | Detail |
+| --- | --- |
+| Problem found | Received mail is pulled from Resend, which keeps its own copy. After the data was cleared, the next sync brought the old test messages back. |
+| Change | `MAIL_SYNC_SINCE` in lib/mail.ts: mail received before the fresh start (2026-11-28 06:20 UTC) is never imported. Real mail after that time is unaffected. |
+| Test result | Sync with Resend: 0 old messages imported, inbox empty. |
