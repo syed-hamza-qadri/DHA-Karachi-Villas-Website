@@ -137,3 +137,7 @@ Task: owner asked for a map under the contact form (equal heights on PC), What t
 ## 2026-11-28 Claude: final audit
 
 Task: owner asked for a full code, security, SEO, AEO, GEO and LLM check, then a clean test data reset. Audit and fixes done (CHANGELOG, D-65 to D-67); data reset recorded separately below once done.
+
+## 2026-11-28 Claude: fresh start for the client
+
+Done at the owner's request after a backup of the removed rows (kept privately, outside Git). Removed: all sign-in codes and sessions, activity log, all mail, the one test enquiry, page speed samples, rate limit counters, and the temporary client account. Kept: 70 listings, their 4712 photo records (the storage meter and photo clean up depend on them) and the protected developer account. The developer sign-in code email was confirmed delivered before the old account was removed. Sign in at /admin with the developer address; Team access then adds Farhan and others.
