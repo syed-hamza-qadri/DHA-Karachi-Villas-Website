@@ -30,6 +30,7 @@ import { AreaOptions } from "@/components/property-directory"
 import { compressImage } from "@/lib/client-image"
 import { warmImages } from "@/lib/warm-client"
 import { imageUrl as mediaUrl } from "@/lib/media"
+import { MediaImage } from "@/components/media-image"
 import { Edit, Trash2, Plus, X, Upload, Search, Lock } from "lucide-react"
 
 interface Property {
@@ -738,11 +739,10 @@ export default function AdminListingsPage() {
           {view.slice.map((property) => (
             <Card key={property.id} className="dha-admin-listing-card border-0 bg-white rounded-2xl shadow-lg overflow-hidden">
               <div className="relative h-48">
-                <img
-                  src={mediaUrl(property.image || property.images?.[0], true).replace(/\/1600\.webp$/, "/480.webp")}
+                <MediaImage
+                  src={mediaUrl(property.image || property.images?.[0], true)}
                   alt={property.title}
-                  loading="lazy"
-                  decoding="async"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-4 left-4">
@@ -1077,11 +1077,12 @@ export default function AdminListingsPage() {
                     <Label className="text-sm font-medium">Current Images</Label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2">
                       {editingProperty.images.map((imageUrl, index) => (
-                        <div key={index} className="relative">
-                          <img
-                            src={mediaUrl(imageUrl, true).replace(/\/1600\.webp$/, "/480.webp")}
+                        <div key={index} className="relative h-24 overflow-hidden rounded-lg border border-slate-200">
+                          <MediaImage
+                            src={mediaUrl(imageUrl, true)}
                             alt={`Current ${index + 1}`}
-                            className="w-full h-24 object-cover rounded-lg border border-slate-200"
+                            sizes="(max-width: 768px) 50vw, 25vw"
+                            className="w-full h-full object-cover"
                           />
                         </div>
                       ))}

@@ -65,3 +65,4 @@
 | D-61 | 2026-11-28 | Page speed is hidden from everyone except the developer, on screen and at the API | Hide the menu item only | A hidden link alone still lets anyone open the page or call the API |
 | D-62 | 2026-11-28 | Contact page map is a Google Maps embed, with only google.com added to the CSP frame-src | OpenStreetMap embed; static image | Looks familiar to Pakistani visitors, needs no key and no cost; the policy still blocks every other frame source |
 | D-63 | 2026-11-28 | Contact notifications go to info@dhakv.com (site email) so staff see them in the admin mailbox | Keep a Gmail address | One inbox with threads and replies; the ENQUIRY_TO_EMAIL variable can still redirect them |
+| D-64 | 2026-11-28 | One image component (MediaImage) for public pages and the admin | Keep plain image tags in the admin | The admin showed broken photos while the new media domain was still spreading; one component means one fallback and one loading behaviour everywhere |

@@ -296,3 +296,11 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Business email | info@dhakv.com replaces the Gmail address on the contact page, footer, contact section and site settings (lib/site.ts). That value is also the structured data email and the default recipient of contact form notifications, which therefore land in the admin mailbox. |
 | Mail threading | Replies now send both In-Reply-To and a References chain (the parent's own parent plus the parent), the headers mail apps use to group a conversation (lib/mail.ts). |
 | Test result | Mail loop farhan@ to info@ arrived; a reply from info@ came back with in_reply_to equal to the original message id and "Re:" kept; a real contact form submission produced "New enquiry from ..." in the info@ inbox with the visitor address in the body; e2e 36/36, admin 32/32; no horizontal overflow on 17 pages at 375 px. All test mail was archived; the owner's own live test messages were left alone. |
+
+## 2026-11-28: Admin panel photos use the same safe image loader as the website
+
+| Field | Detail |
+| --- | --- |
+| Problem | In the admin panel the listing thumbnails and the "Current images" in the edit window were plain image tags pointing at media.dhakv.com. On a network that does not yet know the new media address (name server changes take up to 48 hours to spread), they showed broken pictures. The public site already had a fallback, the admin did not. |
+| Change | app/admin/properties/page.tsx now uses the shared MediaImage component (spinner, smooth reveal, automatic fallback to the site's own /media gateway, responsive sizes instead of a fixed 480 px file). |
+| Test result | Local build with an unreachable media domain: 12 of 12 admin cards and 15 of 15 images in the edit window loaded through the fallback. Database to live site audit: 70 listings, 1932 photo files (480 and 960 px), 0 broken, every listing page 200 with structured data (median 523 ms, slowest 889 ms), no listing without a photo, no photo outside our storage. e2e 36/36, admin 32/32, role tests pass. |
