@@ -8,9 +8,9 @@ Recorded 2026-11-28 with public lookups (8.8.8.8) before any change. Registrar: 
 | CNAME | www | 2c0987669ceacdbb.vercel-dns-017.com | Website (Vercel) |
 | MX | dhakv.com | 10 receive-apne1.forge.rmta.net | Receiving mail (Resend) |
 | MX | send | 10 feedback-smtp.ap-northeast-1.amazonses.com | Sending mail bounces (Resend) |
-| TXT | dhakv.com | google-site-verification=6pb2nB1zZTLRiKSHQn17neUaDHvlv0TwFwYnx04ry78 | Google verification |
+| TXT | dhakv.com | google-site-verification=6pb2nB1z... (full value is in the Cloudflare record) | Google verification |
 | TXT | send | v=spf1 include:amazonses.com ~all | SPF (Resend) |
-| TXT | resend._domainkey | p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDAbMQKdwuOpxCjE5QswfrMWyFHwyWhLXynYls838wrWw8WgeGuoImaBsOA2x5CQcnXFoU4Zykpzu7b92wF5bKbQaO7rKyqZJGmZv9coKtrAo19zWPajAB5HFRh8Xn0YQLMy2qLrg/eEeSUUZObZTE7Cw4ZygIA+df56R9t3opfEwIDAQAB | DKIM (Resend) |
+| TXT | resend._domainkey | p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKB... (full public key is in the Cloudflare record and in Resend) | DKIM (Resend) |
 | TXT | _dmarc | v=DMARC1; p=none; | DMARC |
 | TXT | _vercel (two records) | vc-domain-verify=... | Vercel domain verification |
 
