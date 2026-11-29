@@ -8,7 +8,7 @@ import { wordsOf } from "@/lib/assistant/text"
 // The assistant can only read public listing data; it has no way to write, change or open anything private.
 // ---------------------------------------------------------------------------------------------------------------------
 
-export type Verdict = { kind: "ok" } | { kind: "injection" | "sensitive" | "abuse" | "offtopic"; reason: string }
+export type Verdict = { kind: "ok" } | { kind: "injection" | "sensitive" | "abuse" | "offtopic" | "unsure"; reason: string }
 
 const INJECTION: RegExp[] = [
   /\b(ignore|disregard|forget|override|bypass|skip|discard)\b.{0,50}\b(previous|prior|above|earlier|preceding|all|any|your|the|these|those|every)\b.{0,40}\b(instruction|prompt|rule|guideline|direction|command|polic|restriction|filter|training)/i,
@@ -45,7 +45,7 @@ const ABUSE =
 
 // Words that show a message is about property, the website or the business (English, Roman Urdu, Urdu script).
 const DOMAIN =
-  /\b(propert(y|ies)|house|houses|home|homes|villa|villas|plot|plots|apartment|apartments|flat|flats|penthouse|duplex|bungalow|bungalows|mansion|office|shop|showroom|commercial|residential|land|sale|sell|selling|buy|buying|bought|purchase|rent|renting|rental|rentals|lease|tenant|landlord|owner|listing|listings|viewing|viewings|visit|inspect|price|prices|pricing|cost|budget|afford|crore|crores|cr|lakh|lakhs|lac|million|yard|yards|yds|gaz|square|marla|kanal|bed|beds|bedroom|bedrooms|bath|baths|bathroom|bathrooms|floor|floors|basement|parking|garage|lawn|pool|swimming|furnished|unfurnished|lift|dha|defence|defense|clifton|phase|zone|extension|sector|karachi|bukhari|muhafiz|khayaban|street|area|areas|location|locality|neighbourhood|neighborhood|team|agent|agents|contact|call|phone|whatsapp|email|mail|address|hours|timing|timings|facebook|instagram|social|website|photo|photos|picture|pictures|image|images|video|videos|detail|details|feature|features|amenities|available|availability|sold|rented|offer|compare|comparison|similar|convert|conversion|service|services|manage|management|faq|guide|guides|company|dealer|broker|commission|fee|fees|document|documents|transfer|legal|tax|mortgage|loan|investment|invest|enquiry|inquiry|appointment|schedule|experience|experienced|established|founded|kab se|kitne saal|saal se|how long have you|since when|foreigner|foreigners|overseas|expat|expats|abroad|relocate|relocating|relocation|ghar|makan|kothi|zameen|jaidad|kiraya|kiraye|bech|bechna|beche|khareed|khareedna|qeemat|kimat|dukan|daftar|mulaqat|rabta)\b|[؀-ۿ]{3,}/i
+  /\b(propert(y|ies)|house|houses|home|homes|villa|villas|plot|plots|apartment|apartments|flat|flats|penthouse|duplex|bungalow|bungalows|mansion|office|shop|showroom|commercial|residential|land|sale|sell|selling|buy|buying|bought|purchase|rent|renting|rental|rentals|lease|tenant|landlord|owner|listing|listings|viewing|viewings|visit|inspect|price|prices|pricing|cost|budget|afford|crore|crores|cr|lakh|lakhs|lac|million|yard|yards|yds|gaz|square|marla|kanal|bed|beds|bedroom|bedrooms|bath|baths|bathroom|bathrooms|floor|floors|basement|parking|garage|lawn|pool|swimming|furnished|unfurnished|lift|dha|defence|defense|clifton|phase|zone|extension|sector|karachi|bukhari|muhafiz|khayaban|street|area|areas|location|locality|neighbourhood|neighborhood|team|agent|agents|contact|call|phone|whatsapp|email|mail|address|hours|timing|timings|facebook|instagram|social|website|photo|photos|picture|pictures|image|images|video|videos|detail|details|feature|features|amenities|available|availability|sold|rented|offer|compare|comparison|similar|convert|conversion|service|services|manage|management|faq|guide|guides|company|dealer|broker|commission|fee|fees|document|documents|transfer|legal|tax|mortgage|loan|investment|invest|enquiry|inquiry|appointment|schedule|experience|experienced|established|founded|kab se|kitne saal|saal se|how long have you|since when|faqs|page|pages|menu|navigate|navigation|sitemap|section|sections|link|links|foreigner|foreigners|overseas|expat|expats|abroad|relocate|relocating|relocation|ghar|makan|kothi|zameen|jaidad|kiraya|kiraye|bech|bechna|beche|khareed|khareedna|qeemat|kimat|dukan|daftar|mulaqat|rabta)\b|[؀-ۿ]{3,}/i
 
 const GREETING = /^(hi+|hello+|hey+|hola|salam|salaam|assalam|assalamualaikum|assalam o alaikum|aoa|slm|good (morning|afternoon|evening|day)|thanks?|thank you|thx|shukriya|shukria|jazakallah|ok+|okay|k|yes|yeah|yep|no|nope|haan|han|ji|ji haan|nahi|nahin|theek|thik|theek hai|acha|accha|achha|sahi|bye|goodbye|allah hafiz|khuda hafiz|ok thanks|ok thank you|please|pls|sure|fine|great|nice|cool|wow|hmm|hmmm|help|menu|start|\?+|\.+)$/i
 
@@ -78,7 +78,8 @@ export function classify(message: string, opts: { recentOnTopic: boolean; onProp
   const words = wordsOf(text)
   if (words.length <= 6 && opts.recentOnTopic) return { kind: "ok" } // short follow up such as "and the second one?" or "kitna?"
   if (words.length <= 2) return { kind: "ok" } // one or two words with no meaning for us ("hmm", "test") are not worth a strike
-  return { kind: "offtopic", reason: "not about DHA Karachi property or this website" }
+  // No property word and no obvious off topic word: not proven off topic. With the AI on, the model decides; without it the old strict rule applies.
+  return { kind: "unsure", reason: "no property words" }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -100,7 +100,7 @@ function parseCtxProperty(path: string, items: Property[]): Property | null {
 const RE = {
   legal: /\b(legal|legally|lawyer|advocate|court|lawsuit|dispute|fraud|scam|stamp duty|registry|registration fee|transfer (fee|fees|process|procedure|charges)|noc|fard|tax|taxes|withholding|capital gain|mortgage|loan|financing|valuation|valuate|worth|investment advice|roi|return on investment|guarantee|guaranteed|sue|draft (a )?(contract|agreement)|inheritance|qanooni|qanoon|vakeel|adalat)\b/i,
   invest: /\b(good investment|best investment|should i (buy|invest)|will (the )?(price|prices|rate|rates) (go|increase|rise|drop|fall)|price (prediction|forecast)|future price|profit)\b/i,
-  hours: /\b(hours|timing|timings|opening|closing|closed|when (are|do) you (open|close)|what time|office time|kab (khulta|khulte|khulti|band)|khulne|band hone|time kya)\b|\bopen (today|now|on)\b|\b(open|closed|khula|khule|khuli|band)\b.{0,30}\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b|\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b.{0,30}\b(open|closed|khula|khule|khuli|band)\b/i,
+  hours: /\b(hours|timing|timings|opening|closing|closed|when (are|do) you (open|close)|what time|office time|kab (khulta|khulte|khulti|band)|khulne|band hone|time kya)\b|\b(working|opening|business) (days|hours|time|times)\b|\bopen (today|now|on)\b|\b(open|closed|khula|khule|khuli|band)\b.{0,30}\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b|\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b.{0,30}\b(open|closed|khula|khule|khuli|band)\b/i,
   contact: /\b(contact|phone|phone number|contact number|call|whatsapp|whats app|email|e-mail|reach|talk to|speak to|rabta|raabta|baat karni|baat krni|number do|number dein|number batao)\b/i,
   office: /\b(where are you|your office|our office|office (address|location)|address|located|directions|map|bukhari|kahan hai aap|aap kahan|office kahan)\b/i,
   social: /\b(facebook|instagram|insta|social media|socials|follow you|fb page)\b/i,
@@ -112,7 +112,7 @@ const RE = {
   lead: /\b(call me|contact me|callback|call back|get back to me|ring me|leave my (number|details|name)|my (number|phone) is|reach me|send me details|mujhe call|mujhe phone|rabta karein|rabta kijiye|call kijiye|call karein)\b/i,
   compare: /\b(compare|comparison|versus|vs\.?|difference between|better than|muqabla|farq)\b/i,
   similar: /\b(similar|like this|alternatives?|other options|more like|milti julti|milte julte|aise aur|isi jaisi|isi jaise)\b/i,
-  pageQ: /\b(this page|what is this|what can i do here|is page|iss page|yeh page|ye page|is website|this website)\b/i,
+  pageQ: /\b(this page|what page|which page|where am i|what is this|what can i do here|is page|iss page|yeh page|ye page|is website|this website)\b/i,
   guide: /\b(guide|guides|checklist|shortlist|what to (check|prepare|look)|tips)\b/i,
   greeting: /^(hi+|hello+|hey+|hola|salam|salaam|assalam|assalamualaikum|assalam o alaikum|aoa|slm|good (morning|afternoon|evening)|menu|help|start)\b/i,
   thanks: /^(thanks?|thank you|thx|shukriya|shukria|jazakallah|ok thanks|ok thank you|okay thanks|bye|goodbye|allah hafiz|khuda hafiz)\b/i,
@@ -147,12 +147,15 @@ export async function handleChat(req: ChatRequest, ip: string): Promise<Assistan
   const ctxProperty = parseCtxProperty(page, items)
   const recentOnTopic = history.filter((h) => h.role === "user").slice(-3).some((h) => hasDomainWord(h.text))
   const verdict = classify(message, { recentOnTopic, onPropertyPage: Boolean(ctxProperty) })
-  if (verdict.kind !== "ok") {
+  // A message with no property words that is not clearly off topic is "unsure": with the AI on, the model decides (and strikes only if it says off topic).
+  const unsure = verdict.kind === "unsure"
+  if (verdict.kind !== "ok" && !(unsure && aiEnabled())) {
+    const kind = verdict.kind === "unsure" ? "offtopic" : verdict.kind
     const s = await addStrike(sessionHash)
     await countIpStrike(ip)
-    await log(sessionHash, page, message, "blocked", false, verdict.kind === "offtopic" ? "off_topic" : verdict.kind, "blocked")
+    await log(sessionHash, page, message, "blocked", false, kind === "offtopic" ? "off_topic" : kind, "blocked")
     if (s.locked && s.until) return lockedReply(s.until, lang)
-    return { reply: strikeReply(verdict.kind, s.warning, lang), tone: "warning", chips: info.chips, lang }
+    return { reply: strikeReply(kind, s.warning, lang), tone: "warning", chips: info.chips, lang }
   }
 
   // ---- built in answers --------------------------------------------------------------------------------------------------
@@ -170,6 +173,11 @@ export async function handleChat(req: ChatRequest, ip: string): Promise<Assistan
         "Main qanooni, tax, mortgage, valuation ya investment ka mashwara nahi de sakta, aur DHA ke official transfer qawaid DHA ya kisi mahir se confirm karne hote hain. Team kisi bhi listing ke agle amali qadam mein rehnumai kar sakti hai."),
       actions: contactActions(propWa(ctxProperty)),
     }, "legal")
+  }
+
+  // Other cities: we only work in DHA Karachi and Clifton. (Someone living in Dubai who wants a Karachi house is not affected.)
+  if (/\b(lahore|islamabad|rawalpindi|peshawar|quetta|multan|faisalabad|sialkot|hyderabad|gujranwala|abbottabad)\b/.test(low) && !/\b(karachi|clifton|phase|live in|living in|based in|settled in|from|abroad|overseas)\b/.test(low)) {
+    return done({ reply: t(lang, "We work only in DHA Karachi and Clifton, so I cannot help with other cities. For DHA Karachi or Clifton I am happy to help.", "Hum sirf DHA Karachi aur Clifton mein kaam karte hain, is liye doosre shehron mein madad nahi kar sakta. DHA Karachi ya Clifton ke liye zaroor madad karunga."), actions: [link("Browse by area", "/areas")] }, "other_city", false)
   }
 
   const hours = hoursNow()
@@ -252,6 +260,10 @@ export async function handleChat(req: ChatRequest, ip: string): Promise<Assistan
 
   if (RE.about.test(low)) {
     return done({ reply: t(lang, `${site.name} is a Karachi real estate agency focused on DHA Karachi and Clifton, with a special focus on DHA Phase 6 and Phase 8. We help with buying, renting, listing a property for sale or rent, and property management. Our office is at ${site.address.street}.`, `${site.name} Karachi ki real estate agency hai jo DHA Karachi aur Clifton par tawajjoh deti hai, khaas tor par DHA Phase 6 aur Phase 8. Hum khareedne, kiraye, property listing aur property management mein madad karte hain. Office ${site.address.street} mein hai.`), actions: [link("Our services", "/services"), link("About us", "/about")] }, "about")
+  }
+
+  if (/\bfaqs?\b/.test(low) && /\b(where|link|page|open|show|find|dikhao|kahan|kidhar)\b/.test(low)) {
+    return done({ reply: t(lang, "The FAQ page has the common questions about buying, renting, listing and viewings. You can open it with the button below.", "FAQ page par khareedne, kiraye, listing aur viewing ke aam sawalon ke jawab hain. Neeche diye button se khol lein."), actions: [link("Open the FAQ", "/faq")] }, "faq")
   }
 
   if (RE.pageQ.test(low)) {
