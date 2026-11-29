@@ -149,3 +149,7 @@ Task: owner asked for a trained, locked down assistant (off topic lock, no priva
 ## 2026-11-29 Claude: AI connected and tested
 
 Gemini key received from the owner (kept only in .env.local, not in Git or docs). Default model changed to gemini-3.5-flash-lite. A real model test found rule layer problems (office read as commercial listings, wrong intents on open questions, false off topic warnings) which were fixed; real model suite 81/81 and rules suite 193/193. Test rows removed. The owner must add AI_PROVIDER=gemini, AI_API_KEY and AI_DAILY_CAP=300 to Vercel Production and redeploy; until then the live site runs on built in answers.
+
+## 2026-11-29 Claude: AI live on production
+
+The owner added AI_PROVIDER, AI_API_KEY and AI_DAILY_CAP in Vercel Production and redeployed (identity code step done by the owner). Live checks: real model suite 81/81 against www.dhakv.com, key not present in served HTML or JavaScript, pages 200, security headers present, wrong origin refused (403). Test rows removed afterwards. Recommended: replace the Gemini key with a fresh one (it was pasted in chat once) and redeploy.
