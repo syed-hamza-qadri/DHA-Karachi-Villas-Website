@@ -12,7 +12,7 @@ import { rateLimit } from "@/lib/security"
 //   CF_ACCOUNT_ID needed for cloudflare (the R2 account id is used when this is not set)
 
 const PRESETS: Record<string, { base: (env: NodeJS.ProcessEnv) => string; model: string }> = {
-  gemini: { base: () => "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash-lite" },
+  gemini: { base: () => "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-3.5-flash-lite" },
   groq: { base: () => "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
   cloudflare: { base: (env) => `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID || env.R2_ACCOUNT_ID}/ai/v1`, model: "@cf/meta/llama-3.1-8b-instruct" },
 }

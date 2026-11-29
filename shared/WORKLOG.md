@@ -145,3 +145,7 @@ Done at the owner's request after a backup of the removed rows (kept privately, 
 ## 2026-11-28 Claude: website assistant
 
 Task: owner asked for a trained, locked down assistant (off topic lock, no private information, knows listings, pages and the business, free plans only) with the extras from the numbered list, 30 minute lock and 90 day question storage. Built and tested (ASSISTANT.md, CHANGELOG, D-68 to D-74). Migration 08 was run against Neon. Next person should: set AI_PROVIDER and AI_API_KEY in Vercel to switch the AI on (works without), and use Admin > Assistant to see unanswered questions. Open data issue: listing KS8832 says "for Sale" in its title and costs 32 Crore but is marked "For Rent" (shows "per month"); fix its status in the admin.
+
+## 2026-11-29 Claude: AI connected and tested
+
+Gemini key received from the owner (kept only in .env.local, not in Git or docs). Default model changed to gemini-3.5-flash-lite. A real model test found rule layer problems (office read as commercial listings, wrong intents on open questions, false off topic warnings) which were fixed; real model suite 81/81 and rules suite 193/193. Test rows removed. The owner must add AI_PROVIDER=gemini, AI_API_KEY and AI_DAILY_CAP=300 to Vercel Production and redeploy; until then the live site runs on built in answers.

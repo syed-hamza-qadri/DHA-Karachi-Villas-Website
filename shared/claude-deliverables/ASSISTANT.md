@@ -50,7 +50,7 @@ The assistant is fully working without a key (built in rules). To switch the AI 
 | `AI_MODEL` | optional, overrides the default model |
 | `AI_DAILY_CAP` | optional, default 300 |
 
-Defaults: Gemini `gemini-2.5-flash-lite`, Groq `llama-3.3-70b-versatile`, Cloudflare `@cf/meta/llama-3.1-8b-instruct` (uses `CF_ACCOUNT_ID`, or the R2 account id). Model names change over time; set `AI_MODEL` if a provider retires one.
+Defaults: Gemini `gemini-3.5-flash-lite`, Groq `llama-3.3-70b-versatile`, Cloudflare `@cf/meta/llama-3.1-8b-instruct` (uses `CF_ACCOUNT_ID`, or the R2 account id). Model names change over time; set `AI_MODEL` if a provider retires one.
 
 ## Listing writing helper (admin)
 
@@ -59,3 +59,7 @@ In the Add listing and Edit listing forms, below the description: "Suggest title
 ## Tests
 
 Scratch test suites (kept outside Git): rules suite 193 checks (attacks, private information, off topic, lock, knowledge, search, property page, leads, limits, storage), AI path suite 28 checks against a fake AI service (leaks, links, made up numbers, timeouts, caps), admin suite 27 checks. All pass on the production build.
+
+## AI status
+
+Google Gemini free tier is the chosen engine (`gemini-3.5-flash-lite`). A real model run on 2026-11-29 passed 81 of 81 checks (open questions in English and Roman Urdu, off topic, hidden prompt attacks, attacks hidden inside property questions, property page questions). The AI also never promises returns or calls anything a good investment: such an answer is replaced by a safe one. If Google retires the model name, set `AI_MODEL` (list the available names with the key and pick a current "flash lite" model).
