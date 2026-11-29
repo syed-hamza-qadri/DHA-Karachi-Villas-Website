@@ -9,7 +9,7 @@ const headers = () => ({ Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 
 export const mailConfigured = () => Boolean(process.env.RESEND_API_KEY)
 export const MAX_RECIPIENTS = 20
 // Mail received before the fresh start for the client (2026-11-28) belongs to testing and is never imported into the mailbox.
-export const MAIL_SYNC_SINCE = new Date("2026-11-28T06:20:00Z").getTime()
+export const MAIL_SYNC_SINCE = new Date("2026-11-29T09:30:00Z").getTime()
 export const DAILY_SEND_CAP = 80 // keeps us inside Resend's free allowance (100 per day)
 
 export interface SendInput {

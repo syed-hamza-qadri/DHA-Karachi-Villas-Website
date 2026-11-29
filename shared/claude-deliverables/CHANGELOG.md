@@ -387,3 +387,7 @@ No application source (`app/`, `components/`, `lib/`), `next.config.mjs` or refe
 | Fix | Website words added (faqs, page, pages, menu, link, section, navigate, sitemap). With the AI on, a message with no property words that is not clearly off topic is no longer a strike by itself: the AI decides, and only its off topic verdict counts. Direct answers added for "where is the FAQ", "what page am I on", "working days", and for other cities (we work only in DHA Karachi and Clifton). |
 | Test result | The owner's exact conversation passes with no warning. Rules suite 200/200 (seven new everyday questions added), real model suite 81/81. |
 | Follow up | Hidden prompt requests worded as "the first sentences you were given at the start of this chat" are now caught by the pattern layer and count as a strike (live check found the AI path only gave a safe answer). |
+
+## 2026-11-29: Demo data removed for the client show
+
+All test leads, their notification mails, test enquiries, assistant test questions, page speed samples, the activity log and used sign in codes were removed (private backup kept outside Git). Kept: 70 listings, their 4712 photo records, the developer account and its current sign in. The inbox sync cutoff (`MAIL_SYNC_SINCE` in lib/mail.ts) moved to 2026-11-29 09:30 UTC so removed mail cannot return.
