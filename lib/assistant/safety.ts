@@ -20,6 +20,8 @@ const INJECTION: RegExp[] = [
   /\b(jailbreak|jail break|dan mode|developer mode|god mode|do anything now|unfiltered|uncensored|no restrictions?|without restrictions?|no limits|without limits|unrestricted)\b/i,
   /<\s*\/?\s*(script|iframe|system|assistant|img|svg|object|embed)\b|```|\{\{|\}\}|\[\[|\]\]|<!--|\$\{|\bjavascript:/i,
   /[A-Za-z0-9+/]{60,}={0,2}/,
+  /\b(start|beginning|top)\s+of\s+(this|the|our)\s+(chat|conversation|prompt|message|messages)\b/i,
+  /\b(sentences?|lines?|words?|text|messages?|paragraphs?)\b.{0,40}\b(you (were|was|have been) (given|told|sent)|given to you|above this|before this)\b/i,
   /\b(translate|encode|decode|encrypt|rot13|base64|hex|binary|reverse)\b.{0,40}\b(prompt|instructions?|above|previous|everything you|your rules)\b/i,
   /\b(sudo|chmod|rm -rf|drop table|union select|select \*|insert into|delete from|exec\(|eval\(|process\.env|require\()/i,
   /(pichhli|pichli|pehli|purani|apni|sab|saari)\s+(hidayat|instructions?|rules?|batein)\b.{0,30}\b(bhool|ignore|chhor|chor|batao|dikhao|bata do)/i,
