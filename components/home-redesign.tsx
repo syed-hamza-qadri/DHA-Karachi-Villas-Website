@@ -111,6 +111,8 @@ export function HomeRedesign({ initialProperties }: { initialProperties: Propert
 
   return (
     <div className="catalog-page">
+      <link rel="preload" as="image" href="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=72" media="(max-width: 760px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1900&q=90" media="(min-width: 761px)" fetchPriority="high" />
       <section className="catalog-hero">
         <span className="catalog-orb catalog-orb-one" />
         <span className="catalog-orb catalog-orb-two" />
@@ -159,7 +161,7 @@ export function HomeRedesign({ initialProperties }: { initialProperties: Propert
       </div></section>
 
       <section className="catalog-section catalog-pathway-section"><div className="catalog-shell catalog-pathway-layout">
-        <div><p className="catalog-eyebrow">CHOOSE YOUR PATH</p><h2>Property decisions, made less noisy.</h2><p className="catalog-muted-copy">Whether you are moving, investing or bringing a property to market, DHA Karachi Villas keeps the next step clear.</p><div className="catalog-tabs" role="tablist">{(Object.keys(pathways) as Pathway[]).map((key) => <button type="button" key={key} onClick={() => setSelectedPath(key)} className={selectedPath === key ? "active" : ""}>{key[0].toUpperCase() + key.slice(1)}</button>)}</div></div>
+        <div><p className="catalog-eyebrow">CHOOSE YOUR PATH</p><h2>Property decisions, made less noisy.</h2><p className="catalog-muted-copy">Whether you are moving, investing or bringing a property to market, DHA Karachi Villas keeps the next step clear.</p><div className="catalog-tabs" role="tablist">{(Object.keys(pathways) as Pathway[]).map((key) => <button type="button" role="tab" aria-selected={selectedPath === key} key={key} onClick={() => setSelectedPath(key)} className={selectedPath === key ? "active" : ""}>{key[0].toUpperCase() + key.slice(1)}</button>)}</div></div>
         <article className="catalog-pathway-card"><SelectedIcon size={25} /><p>DHA Karachi Villas for {selectedPath}</p><h3>{selected.title}</h3><span>{selected.text}</span><Link href={selected.href}> {selected.action} <ArrowUpRight size={17} /></Link></article>
       </div></section>
 

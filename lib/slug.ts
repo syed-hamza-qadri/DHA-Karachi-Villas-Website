@@ -27,4 +27,4 @@ export function makeSlug(title: string, id: string) {
 
 /** Listings are often pasted from social media with decorative letters (bold or squared alphabets, full width digits).
  *  Search engines, screen readers and AI tools read those as symbols, so they are shown and indexed as plain text. */
-export const plain = (text: string) => text.normalize("NFKC").replace(/[ 	]{2,}/g, " ")
+export const plain = (text: string) => text.normalize("NFKC").replace(/(?<=[A-Za-z]{2})-(?=[A-Za-z]{2})/g, " ").replace(/[ 	]{2,}/g, " ")

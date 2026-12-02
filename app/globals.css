@@ -92,11 +92,11 @@ div:has-text("v0"),
 :root {
   --catalog-ink: #142b3a;
   --catalog-ink-soft: #274457;
-  --catalog-muted: #667789;
+  --catalog-muted: #5b6c7d;
   --catalog-surface: #f4f6f8;
   --catalog-paper: #ffffff;
   --catalog-line: #d9e1e8;
-  --catalog-accent: #c83b4d;
+  --catalog-accent: #bb3346;
   --catalog-accent-dark: #9f2938;
   --catalog-gold: #f3c7cc;
   --catalog-sage: #fbecee;
