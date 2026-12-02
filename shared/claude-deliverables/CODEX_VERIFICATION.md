@@ -14,7 +14,7 @@ State at 2 December 2026. Production: https://www.dhakv.com. Repository `main` e
 
 ## B. Database (Neon), read only
 
-Expected row counts after the final clean up: `properties` 70, `media` 4712, `admin_users` 1 (developer, `is_developer = true`), `enquiries` 0, `emails` 0, `assistant_messages` 0 (grows with use), `page_metrics` 0. Triggers: `protect_developer` on `admin_users`. Tables from `scripts/migration/05..08`.
+Expected row counts after the final clean up: `properties` 70, `media` 4712, `admin_users` at least 1 (the protected developer, `is_developer = true`; on 2026-12-02 the owner also added two team members, which is real use, not demo data), `enquiries` 0, `emails` 0, `assistant_messages` 0 (grows with use), `page_metrics` 0. Triggers: `protect_developer` on `admin_users`. Tables from `scripts/migration/05..08`.
 
 Check that a listing mapped for the public site matches its row (price, area, bedrooms) and that `status` and the title agree (KS8832 now "For Sale", 32 Crore).
 
