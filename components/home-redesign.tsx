@@ -111,8 +111,6 @@ export function HomeRedesign({ initialProperties }: { initialProperties: Propert
 
   return (
     <div className="catalog-page">
-      <link rel="preload" as="image" href="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=72" media="(max-width: 760px)" fetchPriority="high" />
-      <link rel="preload" as="image" href="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1900&q=90" media="(min-width: 761px)" fetchPriority="high" />
       <section className="catalog-hero">
         <span className="catalog-orb catalog-orb-one" />
         <span className="catalog-orb catalog-orb-two" />
