@@ -2,7 +2,7 @@ import "server-only"
 import crypto from "node:crypto"
 import { query } from "@/lib/db"
 import { areaHref, getArea } from "@/lib/locations"
-import { sha256 } from "@/lib/security"
+import { rateLimit, sha256 } from "@/lib/security"
 import { site, whatsappLink } from "@/lib/site"
 import { displayId } from "@/lib/slug"
 import type { Property } from "@/lib/property-types"
@@ -101,7 +101,7 @@ const RE = {
   legal: /\b(legal|legally|lawyer|advocate|court|lawsuit|dispute|fraud|scam|stamp duty|registry|registration fee|transfer (fee|fees|process|procedure|charges)|noc|fard|tax|taxes|withholding|capital gain|mortgage|loan|financing|valuation|valuate|worth|investment advice|roi|return on investment|guarantee|guaranteed|sue|draft (a )?(contract|agreement)|inheritance|qanooni|qanoon|vakeel|adalat)\b/i,
   invest: /\b(good investment|best investment|should i (buy|invest)|will (the )?(price|prices|rate|rates) (go|increase|rise|drop|fall)|price (prediction|forecast)|future price|profit)\b/i,
   hours: /\b(hours|timing|timings|opening|closing|closed|when (are|do) you (open|close)|what time|office time|kab (khulta|khulte|khulti|band)|khulne|band hone|time kya)\b|\b(working|opening|business) (days|hours|time|times)\b|\bopen (today|now|on)\b|\b(open|closed|khula|khule|khuli|band)\b.{0,30}\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b|\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b.{0,30}\b(open|closed|khula|khule|khuli|band)\b/i,
-  contact: /\b(contact|phone|phone number|contact number|call|whatsapp|whats app|email|e-mail|reach|talk to|speak to|rabta|raabta|baat karni|baat krni|number do|number dein|number batao)\b/i,
+  contact: /\b(contact|phone|phone number|contact number|call|whatsapp|whats app|email|e-mail|reach|talk to (the |your |a |an )?(team|someone|agent|person|human|staff|manager)|speak to|rabta|raabta|baat karni|baat krni|number do|number dein|number batao)\b/i,
   office: /\b(where are you|your office|our office|office (address|location)|address|located|directions|map|bukhari|kahan hai aap|aap kahan|office kahan)\b/i,
   social: /\b(facebook|instagram|insta|social media|socials|follow you|fb page)\b/i,
   areasQ: /\b(what|which) (areas|localities|neighbou?rhoods|phases|locations)\b|\b(areas?|phases?|locations?) (do you|you) (cover|serve|work|operate|deal)|\bwhere do you (work|operate|cover|deal)\b|\bkin (areas|ilaqon)\b|\bkaun se (areas?|ilaq\w*)\b/i,
@@ -147,15 +147,15 @@ export async function handleChat(req: ChatRequest, ip: string): Promise<Assistan
   const ctxProperty = parseCtxProperty(page, items)
   const recentOnTopic = history.filter((h) => h.role === "user").slice(-3).some((h) => hasDomainWord(h.text))
   const verdict = classify(message, { recentOnTopic, onPropertyPage: Boolean(ctxProperty) })
-  // A message with no property words that is not clearly off topic is "unsure": with the AI on, the model decides (and strikes only if it says off topic).
+  // A message with no property words that is not clearly off topic is "unsure". It is judged by the rules, then by the AI; it only costs a strike
+  // when nobody can answer it, and then only after two free passes per hour (so an ordinary odd question is never punished).
   const unsure = verdict.kind === "unsure"
-  if (verdict.kind !== "ok" && !(unsure && aiEnabled())) {
-    const kind = verdict.kind === "unsure" ? "offtopic" : verdict.kind
+  if (verdict.kind !== "ok" && verdict.kind !== "unsure") {
     const s = await addStrike(sessionHash)
     await countIpStrike(ip)
-    await log(sessionHash, page, message, "blocked", false, kind === "offtopic" ? "off_topic" : kind, "blocked")
+    await log(sessionHash, page, message, "blocked", false, verdict.kind === "offtopic" ? "off_topic" : verdict.kind, "blocked")
     if (s.locked && s.until) return lockedReply(s.until, lang)
-    return { reply: strikeReply(kind, s.warning, lang), tone: "warning", chips: info.chips, lang }
+    return { reply: strikeReply(verdict.kind, s.warning, lang), tone: "warning", chips: info.chips, lang }
   }
 
   // ---- built in answers --------------------------------------------------------------------------------------------------
@@ -359,6 +359,16 @@ export async function handleChat(req: ChatRequest, ip: string): Promise<Assistan
         return done({ reply: checked.text, actions: ctxProperty ? [{ kind: "lead", label: "Request a viewing", mode: "viewing", propertyId: ctxProperty.id }, whatsappAction(propWa(ctxProperty))] : undefined }, "ai", true, "ai")
       }
     }
+  }
+
+  // An "unsure" message that the rules could not answer and the AI could not judge (no AI, quota, error or blocked answer).
+  // Two free passes per session per hour get the polite "the team will confirm" answer; after that it counts as off topic.
+  if (unsure && !(await rateLimit("assistant-unsure", sessionHash, 2, 3600).catch(() => true))) {
+    const s = await addStrike(sessionHash)
+    await countIpStrike(ip)
+    await log(sessionHash, page, message, "blocked", false, "off_topic", "blocked")
+    if (s.locked && s.until) return lockedReply(s.until, lang)
+    return { reply: strikeReply("offtopic", s.warning, lang), tone: "warning", chips: info.chips, lang }
   }
 
   // ---- safe fallback ---------------------------------------------------------------------------------------------------------
