@@ -28,6 +28,7 @@ Your website was rebuilt and moved to a modern, faster and safer set up. Nothing
 | AI search (AEO and GEO) | Nothing | Plain text index for AI tools (/llms.txt and /llms-full.txt), FAQ and listing data in machine readable form, area pages for DHA phases and Clifton |
 | Sharing a listing | Plain link | Sharing on WhatsApp, Facebook, LinkedIn and X shows the listing photo, title and price. The picture is made once and stored |
 | Website assistant | A scripted menu, not stored, no real answers | A real assistant: finds listings from the database, answers about the page or listing the visitor is on, knows services, areas, hours, FAQ, social pages; English and Roman Urdu; leaves details for the team. See section 6 |
+| Speed | Heavy photos | Small cached photos, pages built on the server. A lab test on a simulated slow phone gives about 50 to 78 for performance (it varies each run) and 96 to 100 for the other scores. Real visitor numbers appear in Google Search Console after launch and are the true measure |
 | Mobile | Several layout problems | Fixed: cards, buttons, map, social icons, WhatsApp button above the assistant button |
 | Text rules | Hyphens and mixed styles | No hyphens in visible text (also shown without hyphens inside listing descriptions) |
 | Data tidy up | Test entries mixed with real data | Clean: only the 70 listings and their photos remain, plus the protected developer account |

@@ -153,3 +153,7 @@ Gemini key received from the owner (kept only in .env.local, not in Git or docs)
 ## 2026-11-29 Claude: AI live on production
 
 The owner added AI_PROVIDER, AI_API_KEY and AI_DAILY_CAP in Vercel Production and redeployed (identity code step done by the owner). Live checks: real model suite 81/81 against www.dhakv.com, key not present in served HTML or JavaScript, pages 200, security headers present, wrong origin refused (403). Test rows removed afterwards. Recommended: replace the Gemini key with a fresh one (it was pasted in chat once) and redeploy.
+
+## 2026-12-02 Claude: final audit, polish and hand over documents
+
+Task: owner asked for the last full check, removal of all demo data, an answer on whether form mail still arrives, a review of a cold sales email, suggestions, and client facing documents. Done: demo data removed (properties untouched), sales email deleted, live SEO audit (98 pages, 171 links, 0 issues), Lighthouse on 4 pages, contrast and tab role fixes, favicon.ico, hyphen free display of listing text, assistant free passes and attack patterns, lead flow verified (dashboard plus delivered mail), CLIENT_HANDOVER.md and CODEX_VERIFICATION.md written, STATUS and OPEN_ISSUES refreshed. A hero image preload was tried and removed again. Open: AI key (Google 403), owner tasks in CLIENT_HANDOVER section 9, guides editor proposed.

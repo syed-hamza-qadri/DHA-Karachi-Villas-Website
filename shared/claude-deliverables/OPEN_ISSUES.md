@@ -1,5 +1,7 @@
 # OPEN_ISSUES
 
+> **Update 2026-12-02.** Resolved since this table was written: R1 (production is live and verified), R18 (the assistant is no longer scripted: rules plus optional AI, see ASSISTANT.md), R20 (everything is on `main`), R22 (SEO and AEO done; analytics and the content editor remain owner/next phase), R29. New: **R32** the Google Gemini free key was rejected with 403 on 2026-12-02 (assistant runs on rules; owner replaces the key, no code change). **R33** Lighthouse performance on a simulated slow phone is 49 to 78 and noisy; use real visitor data after launch. Everything else below stands as written.
+
 Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code" items are listed at the end so Codex can verify them.
 
 | ID | Severity | Issue | Exact impact | Required next action |
@@ -40,7 +42,8 @@ Only genuine pending items. Severity: blocker, high, medium, low. "Fixed in code
 | R27 | medium | The final delta check of Supabase against Neon could not be run: the Supabase CLI is logged in with an account without access (HTTP 403). The owner promoted the new site to production on 2026-11-27 | Anything edited in the OLD admin after the 2026-11-26 backup would exist only in Supabase | Owner confirms nothing was edited in the old admin since the backup, or logs the CLI in again so the script can compare. Supabase stays untouched for 14 days as the rollback source |
 | R28 | low | Preview and production share the same Neon database and R2 bucket | Tests on a preview change real data | Keep tests on localhost with example.invalid users, as done so far |
 
-| R29 | resolved | No designed 1200x630 share image: pages without their own photo (home, guides, areas) share a small logo when posted on social media | Link previews look plain | Owner or designer supplies one image; it is a one-line change in app/layout.tsx | **Resolved 2026-11-28:** default share card added (app/opengraph-image.tsx); a designed version can replace it later.
+| R29 | resolved | No designed 1200x630 share image: pages without their own photo (home, guides, areas) share a small logo when posted on social media | Link previews look plain | Owner or designer supplies one image; it is a one-line change in app/layout.tsx |
+ **Resolved 2026-11-28:** default share card added (app/opengraph-image.tsx); a designed version can replace it later.
 | R30 | low | Search engines still hold the old id-based addresses until they recrawl | Both versions known for a few weeks | The 308 redirects and canonical tags move them over; submit the sitemap in Google Search Console and Bing Webmaster Tools (owner account needed) |
 | R31 | low | Listing text is entered once in English; there is no Urdu version or hreflang | Urdu searches are not served | Optional later phase |
 

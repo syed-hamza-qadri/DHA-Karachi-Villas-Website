@@ -26,7 +26,7 @@ Check that a listing mapped for the public site matches its row (price, area, be
 | SEO | Every URL in sitemap.xml (98): title 15 to 70 chars, description 70 to 170, one h1, canonical equals the URL, OG and Twitter tags, JSON-LD parses | 0 issues. Types seen: RealEstateAgent, WebSite, BreadcrumbList, RealEstateListing x70, FAQPage, ItemList |
 | Links | All internal links found on those pages | 0 broken |
 | Hyphens | No `word-word` in visible text on any page (listing text is shown with spaces) | 0 |
-| Lighthouse (mobile, simulated slow network) | home, /properties, a listing, /contact | SEO 100, best practices 96 to 100, accessibility 92 to 96 before the final fixes (contrast and tab roles fixed afterwards, re-measured below) |
+| Lighthouse (mobile, simulated slow phone, run on a laptop, 2026-12-02) | home, /properties, a listing, /contact | SEO 100 on all four; accessibility 96 to 100; best practices 96 to 100; performance 49 to 78 and noisy (the same page varied by 15 points between runs; TBT 880 to 1610 ms). Largest Contentful Paint is the hero photo. Use real visitor data (Search Console, Core Web Vitals) as the final judge |
 | Share | `/properties/<slug>/share.jpg` | JPEG 1200x630 |
 | 404 | unknown path | 404 |
 | Headers | `curl -I https://www.dhakv.com/` | HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy |

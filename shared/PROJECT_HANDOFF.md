@@ -1,5 +1,7 @@
 # DHA Karachi Villas: Shared Project Handoff
 
+> **Current state (2026-12-02): live and handed over.** The text below is the original handoff from November and is kept for history. For the present state read `shared/claude-deliverables/STATUS.md`, `CLIENT_HANDOVER.md` (client facing, before and now) and `CODEX_VERIFICATION.md` (what to verify and how). Stack now: Next.js 15 on Vercel, Neon Postgres, Cloudflare R2 and DNS, Resend mail, website assistant (rules plus optional AI).
+
 Last updated: 8 November 2026  
 Working project: `C:\Users\02-239241-036\Documents\GitHub\DHA-Karachi-Villas-Website`  
 Read-only visual reference: `C:\Users\02-239241-036\Documents\GitHub\car-listing-system-03`

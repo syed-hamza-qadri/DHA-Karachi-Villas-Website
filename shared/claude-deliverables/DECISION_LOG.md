@@ -78,3 +78,6 @@
 | D-74 | 2026-11-28 | The listing writing helper is rule based, not AI | AI writing | Never invents features or prices; works with no key |
 | D-75 | 2026-11-29 | AI engine: Google Gemini free tier (`gemini-3.5-flash-lite`), chosen by the owner over Cloudflare Workers AI | Cloudflare Workers AI (smaller model, smaller free allowance) | Better Roman Urdu and a larger free allowance; switching provider stays a variable change |
 | D-76 | 2026-11-29 | A property related message that the AI marks off topic gets a safe "team will confirm" answer without a strike | Strike every off topic mark from the AI | The model sometimes cannot ground a genuine question; real off topic text and attacks are stopped earlier by the patterns |
+| D-77 | 2026-12-02 | Hyphens in listing text are hidden at display time, not edited in the database | Rewriting the stored listing text | Keeps the client's data intact and the site rule true everywhere |
+| D-78 | 2026-12-02 | A hero image preload was removed | Keep it | Mobile Lighthouse measured no gain |
+| D-79 | 2026-12-02 | Guides and blog editor, daily digest, property alerts are proposed, not built | Build now | Owner asked for hand over first; listed in CLIENT_HANDOVER section 10 |

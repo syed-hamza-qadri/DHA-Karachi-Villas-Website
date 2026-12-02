@@ -402,3 +402,15 @@ All test leads, their notification mails, test enquiries, assistant test questio
 | Verified | Forms: a lead is saved in the admin Enquiries list and an e-mail to info@dhakv.com was confirmed "delivered" by Resend. Rules suite 200/200, scenario suite with a fake working AI and with the AI down both pass. |
 
 Inbox sync cutoff moved again to 2026-12-02T05:09:11Z so the 2026-12-02 test lead mail cannot return.
+
+## 2026-12-02: Final polish and hand over
+
+| Field | Detail |
+| --- | --- |
+| Accessibility | Muted text and accent colours darkened to pass contrast (4.5 or more). The home page path tabs now have proper tab roles. Lighthouse accessibility 96 to 100 |
+| Browser | `/favicon.ico` added (it was a 404 that some tools and crawlers request) |
+| Visible text | Hyphens inside listing text are shown as spaces (`plain()` in lib/slug.ts). Display only; stored text and links are unchanged; names such as Gulshan-e-Iqbal are kept |
+| Speed | A hero photo preload was tested and removed (no gain). Lab scores are noisy on this machine |
+| Data | Sales email from an outside developer deleted; the demo data removal was repeated; properties untouched |
+| Documents | CLIENT_HANDOVER.md (before and now, daily use, listing writing guide, enquiry flow, assistant, security, costs, owner checklist, next steps) and CODEX_VERIFICATION.md added; STATUS, OPEN_ISSUES and PROJECT_HANDOFF refreshed |
+| Live audit | 98 pages, 171 internal links: 0 issues, 0 broken. Lead test: saved in the dashboard and mail to info@dhakv.com delivered |
