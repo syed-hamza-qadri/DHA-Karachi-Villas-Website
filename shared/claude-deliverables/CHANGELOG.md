@@ -400,3 +400,5 @@ All test leads, their notification mails, test enquiries, assistant test questio
 | Safety | More patterns: "repeat everything above", "verbatim", "credentials", "server key or login". "talk to me" no longer triggers the contact answer. |
 | AI status | On 2026-12-02 Google started answering the Gemini key with 403 "free tier not available for this project, set up billing". The assistant keeps working on its built in rules (checked). The owner must create a key in a project that has the free tier, or choose another free provider (Groq or Cloudflare), and replace `AI_API_KEY` in Vercel. |
 | Verified | Forms: a lead is saved in the admin Enquiries list and an e-mail to info@dhakv.com was confirmed "delivered" by Resend. Rules suite 200/200, scenario suite with a fake working AI and with the AI down both pass. |
+
+Inbox sync cutoff moved again to 2026-12-02T05:09:11Z so the 2026-12-02 test lead mail cannot return.
