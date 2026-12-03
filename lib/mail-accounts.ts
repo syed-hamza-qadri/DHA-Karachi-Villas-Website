@@ -11,7 +11,7 @@ export interface MailAccount {
   signature: string
 }
 
-const office = "DHA Karachi Villas\nBukhari Commercial, DHA Phase 6, Karachi\n+92 311 1468 222 | www.dhakv.com"
+const office = "DHA Karachi Villas\nBukhari Commercial Lane 15, DHA Phase 6, Karachi\n+92 311 1468 222 | www.dhakv.com"
 
 export const mailAccounts: MailAccount[] = [
   { id: "info", address: `info@${MAIL_DOMAIN}`, name: "DHA Karachi Villas", label: `info@${MAIL_DOMAIN} (company)`, public: true, signature: `Kind regards,\n${office}` },

@@ -18,7 +18,7 @@ export function ContactSection() {
     {
       icon: MapPin,
       title: "Address",
-      details: ["Bukhari Commercial", "DHA Phase 6, Karachi, Pakistan"],
+      details: ["Bukhari Commercial Lane 15", "DHA Phase 6, Karachi, Pakistan"],
     },
     {
       icon: Clock,

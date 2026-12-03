@@ -42,7 +42,7 @@ export function pageInfo(path: string): PageInfo {
   if (p === "/sell") return { title: "List a property", summary: "Owners share the basics of a property they want to sell or rent out; the team reviews it and agrees the route to market.", chips: ["How do I list?", "What details do you need?", "Contact the team"] }
   if (p === "/property-management") return { title: "Property management", summary: "Support for owners with enquiries, viewings, listing information and communication.", chips: ["What is included?", "Contact the team"] }
   if (p === "/services") return { title: "Services", summary: "The four services: buy, rent, list a property, property management.", chips: ["Buy", "Rent", "List my property"] }
-  if (p === "/about") return { title: "About us", summary: "Who DHA Karachi Villas is, its focus on DHA Phase 6 and 8, and the Bukhari Commercial office.", chips: ["Where is the office?", "Contact the team"] }
+  if (p === "/about") return { title: "About us", summary: "Who DHA Karachi Villas is, its focus on DHA Phase 6 and 8, and the Bukhari Commercial Lane 15 office.", chips: ["Where is the office?", "Contact the team"] }
   if (p === "/contact") return { title: "Contact", summary: "Phone, WhatsApp, email, office address, hours and the enquiry form.", chips: ["Office hours", "WhatsApp the team", "Where is the office?"] }
   if (p === "/faq") return { title: "FAQ", summary: "Answers about viewings, listings, rentals, enquiries and DHA procedures.", chips: ["How do I request a viewing?", "Do you give legal advice?"] }
   if (p === "/guides" || p.startsWith("/guides/")) return { title: "Guides", summary: "Short practical guides for buyers, tenants and owners.", chips: ["Viewing checklist", "How to shortlist"] }

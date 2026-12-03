@@ -102,7 +102,7 @@ const RE = {
   invest: /\b(good investment|best investment|should i (buy|invest)|will (the )?(price|prices|rate|rates) (go|increase|rise|drop|fall)|price (prediction|forecast)|future price|profit)\b/i,
   hours: /\b(hours|timing|timings|opening|closing|closed|when (are|do) you (open|close)|what time|office time|kab (khulta|khulte|khulti|band)|khulne|band hone|time kya)\b|\b(working|opening|business) (days|hours|time|times)\b|\bopen (today|now|on)\b|\b(open|closed|khula|khule|khuli|band)\b.{0,30}\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b|\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|ittwar|itwar|jumma)\b.{0,30}\b(open|closed|khula|khule|khuli|band)\b/i,
   contact: /\b(contact|phone|phone number|contact number|call|whatsapp|whats app|email|e-mail|reach|talk to (the |your |a |an )?(team|someone|agent|person|human|staff|manager)|speak to|rabta|raabta|baat karni|baat krni|number do|number dein|number batao)\b/i,
-  office: /\b(where are you|your office|our office|office (address|location)|address|located|directions|map|bukhari|kahan hai aap|aap kahan|office kahan)\b/i,
+  office: /\b(where are you|your office|our office|office (address|location)|address|located|directions|map|bukhari|kahan hai aap|aap kahan|office kahan)\b|\b(your|office|business|shop|company) (location|address|pata)\b|\bwhere is (the |your )?(office|shop|company|branch)\b|\bwhere (can i|do i|should i) (find|meet|visit|come to|reach) (you|your|the office)\b|\bhow (do i|can i|to) (get|come|reach) (to )?(you|your office|the office)\b|\b(kahan milen|kahan milte|kahan aana|kidhar hai|office ka pata|address kya|pata kya|location kya|lane 15)\b|^\bW*(location|address|map|pata|lokation)\bW*$/i,
   social: /\b(facebook|instagram|insta|social media|socials|follow you|fb page)\b/i,
   areasQ: /\b(what|which) (areas|localities|neighbou?rhoods|phases|locations)\b|\b(areas?|phases?|locations?) (do you|you) (cover|serve|work|operate|deal)|\bwhere do you (work|operate|cover|deal)\b|\bkin (areas|ilaqon)\b|\bkaun se (areas?|ilaq\w*)\b/i,
   about: /\b(services?|what do you do|what you do|who are you|about (you|us|your company)|your company|tell me about (you|your)|aap kya karte|aap kaun)\b/i,
@@ -247,7 +247,7 @@ export async function handleChat(req: ChatRequest, ip: string): Promise<Assistan
   }
 
   if (RE.office.test(low) && !RE.sell.test(low)) {
-    return done({ reply: t(lang, `Our office is at ${site.address.street}, ${site.address.city}. ${hours.text}`, `Hamara office ${site.address.street}, ${site.address.city} mein hai. ${hours.text}`), actions: [link("Contact page and map", "/contact"), whatsappAction()] }, "office")
+    return done({ reply: t(lang, `Our office is at ${site.address.street}, ${site.address.city}. ${hours.text}`, `Hamara office ${site.address.street}, ${site.address.city} mein hai. ${hours.text}`), actions: [{ kind: "link", label: "Open in Google Maps", href: site.mapUrl }, link("Contact page and map", "/contact"), whatsappAction()] }, "office")
   }
 
   if (RE.sell.test(low)) {

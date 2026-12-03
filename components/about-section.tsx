@@ -15,7 +15,7 @@ export function AboutSection() {
               rate from our clients.
             </p>
             <p className="text-slate-600 mb-8">
-              Located in Bukhari Commercial DHA Phase 6, Karachi, we specialize in managing your space with premium real
+              Located at Bukhari Commercial Lane 15, DHA Phase 6, Karachi, we specialize in managing your space with premium real
               estate solutions. Our expertise in DHA properties ensures you get the best investment opportunities in
               Karachi's most prestigious residential areas.
             </p>

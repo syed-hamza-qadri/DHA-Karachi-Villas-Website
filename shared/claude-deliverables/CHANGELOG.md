@@ -414,3 +414,12 @@ Inbox sync cutoff moved again to 2026-12-02T05:09:11Z so the 2026-12-02 test lea
 | Data | Sales email from an outside developer deleted; the demo data removal was repeated; properties untouched |
 | Documents | CLIENT_HANDOVER.md (before and now, daily use, listing writing guide, enquiry flow, assistant, security, costs, owner checklist, next steps) and CODEX_VERIFICATION.md added; STATUS, OPEN_ISSUES and PROJECT_HANDOFF refreshed |
 | Live audit | 98 pages, 171 internal links: 0 issues, 0 broken. Lead test: saved in the dashboard and mail to info@dhakv.com delivered |
+
+## 2026-12-03: Exact office address everywhere, map button in the assistant
+
+| Field | Detail |
+| --- | --- |
+| Problem | The owner reported that the assistant and pages did not show the exact address. They showed "Bukhari Commercial, DHA Phase 6" without the lane. |
+| Fix | The exact address is now **Bukhari Commercial Lane 15, DHA Phase 6, Karachi** from one source (`lib/site.ts`), so the contact page, footer, home page, about pages, contact section, structured data (streetAddress), emails, mailbox signature, assistant answers and the AI facts all agree. The contact map now searches for the full address. `llms.txt` now states the office and a map link. |
+| Assistant | Many more ways to ask for the location are understood (location, address, pata, where can I find you, kahan milen, directions, show me the map, and more). The answer includes an "Open in Google Maps" button. "How can I reach you" still gives phone and email, which is correct. |
+| Test | 18 location phrasings in English and Roman Urdu all answer with the exact address and a Maps button. Rules suite 200/200 (the office address check now expects the lane). |

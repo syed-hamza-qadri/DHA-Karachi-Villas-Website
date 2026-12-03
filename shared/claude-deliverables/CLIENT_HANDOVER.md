@@ -84,7 +84,7 @@ If email were ever down, the dashboard copy is still there, so nothing is lost. 
 
 ## 6. The website assistant (chat button, bottom right)
 
-**What it does**: finds properties by area, budget, size and type from the live database and shows cards; answers questions about the listing page the visitor is on; explains services, areas, hours, contact, FAQ and guides; converts yards, feet, marla, kanal, crore and lakh; compares two listings; collects name and phone for the team; offers a WhatsApp button with a summary. English and Roman Urdu.
+**What it does**: finds properties by area, budget, size and type from the live database and shows cards; answers questions about the listing page the visitor is on; explains services, areas, hours, contact, FAQ and guides; gives the exact office address (Bukhari Commercial Lane 15, DHA Phase 6, Karachi) with an Open in Google Maps button; converts yards, feet, marla, kanal, crore and lakh; compares two listings; collects name and phone for the team; offers a WhatsApp button with a summary. English and Roman Urdu.
 
 **What it will not do**: give legal, tax, mortgage, valuation or investment advice (the team confirms those); discuss anything unrelated to DHA Karachi property; reveal internal information, keys or how it works; book a viewing by itself (it passes the request to the team).
 

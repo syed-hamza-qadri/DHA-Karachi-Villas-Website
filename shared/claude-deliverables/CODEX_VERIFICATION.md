@@ -66,3 +66,7 @@ Our own suites (kept outside Git in the working scratchpad, not part of the repo
 ## G. Known open items (not defects)
 
 AI key needs replacing (Google 403). Vercel Hobby plan caveat. Search Console, Bing, Business Profile are owner tasks. Facebook link to confirm. Supabase project kept as rollback until the owner decides. See OPEN_ISSUES.md.
+
+## H. Office address (owner supplied, exact)
+
+`Bukhari Commercial Lane 15, DHA Phase 6, Karachi`. Source of truth: `lib/site.ts` (`address.street`, `mapUrl`). Check: /contact (text and map iframe query), footer, /about, home, JSON-LD `streetAddress`, `public/llms.txt`, the assistant answer to "address", "location", "where is your office", "office kahan hai" (must include the lane and an Open in Google Maps button).
