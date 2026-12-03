@@ -157,3 +157,7 @@ The owner added AI_PROVIDER, AI_API_KEY and AI_DAILY_CAP in Vercel Production an
 ## 2026-12-02 Claude: final audit, polish and hand over documents
 
 Task: owner asked for the last full check, removal of all demo data, an answer on whether form mail still arrives, a review of a cold sales email, suggestions, and client facing documents. Done: demo data removed (properties untouched), sales email deleted, live SEO audit (98 pages, 171 links, 0 issues), Lighthouse on 4 pages, contrast and tab role fixes, favicon.ico, hyphen free display of listing text, assistant free passes and attack patterns, lead flow verified (dashboard plus delivered mail), CLIENT_HANDOVER.md and CODEX_VERIFICATION.md written, STATUS and OPEN_ISSUES refreshed. A hero image preload was tried and removed again. Open: AI key (Google 403), owner tasks in CLIENT_HANDOVER section 9, guides editor proposed.
+
+## 2026-12-03 Claude: exact office address
+
+Owner supplied the exact address (Bukhari Commercial Lane 15, DHA Phase 6, Karachi). Changed at the single source (lib/site.ts) and in every hard coded place, added a map button to the assistant, widened location questions, added the office to llms.txt. Live verified on 5 pages, JSON-LD, llms.txt and 18 assistant phrasings. Noted: the client added IQ3813 and deleted KM0470 and ZS1113 through the admin (real use, audit log), so properties are 69.

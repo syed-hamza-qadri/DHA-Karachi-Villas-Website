@@ -14,7 +14,7 @@ State at 2 December 2026. Production: https://www.dhakv.com. Repository `main` e
 
 ## B. Database (Neon), read only
 
-Expected row counts after the final clean up: `properties` 70, `media` 4712, `admin_users` at least 1 (the protected developer, `is_developer = true`; on 2026-12-02 the owner also added two team members, which is real use, not demo data), `enquiries` 0, `emails` 0, `assistant_messages` 0 (grows with use), `page_metrics` 0. Triggers: `protect_developer` on `admin_users`. Tables from `scripts/migration/05..08`.
+Row counts at hand over (2026-12-02): `properties` 70, `media` 4712. Since then the client used the admin for real (added IQ3813, deleted KM0470 and ZS1113 with their photos, sent and closed one contact form enquiry), so on 2026-12-03 `properties` is 69 and `media` 4641; treat the audit log as the explanation of any difference. Other counts at hand over: `admin_users` at least 1 (the protected developer, `is_developer = true`; on 2026-12-02 the owner also added two team members, which is real use, not demo data), `enquiries` 0, `emails` 0, `assistant_messages` 0 (grows with use), `page_metrics` 0. Triggers: `protect_developer` on `admin_users`. Tables from `scripts/migration/05..08`.
 
 Check that a listing mapped for the public site matches its row (price, area, bedrooms) and that `status` and the title agree (KS8832 now "For Sale", 32 Crore).
 

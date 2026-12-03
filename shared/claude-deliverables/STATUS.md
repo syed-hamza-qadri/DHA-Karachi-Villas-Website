@@ -8,7 +8,7 @@ Last updated: 2026-12-02. Owner: Claude. Reviewer: Codex. Client guide: CLIENT_H
 
 | Area | State |
 | --- | --- |
-| Data | 70 listings, 4712 photo records, one protected developer account; all test data removed (private backup kept outside Git) |
+| Data | 70 listings at hand over (69 on 2026-12-03 after the client's own admin edits), 4712 photo records, one protected developer account; all test data removed (private backup kept outside Git) |
 | Admin | Emailed code sign in, owner/editor/developer roles, listings with photo clean up, enquiries, mailbox, team access, activity log, assistant page, listing writing helper |
 | SEO, AEO, GEO | 98 sitemap pages: 0 issues in the live audit; 171 internal links, 0 broken; JSON-LD valid; llms.txt and llms-full.txt; link preview images for listings; Lighthouse SEO 100 |
 | Accessibility | Contrast and tab roles fixed on 2026-12-02; favicon.ico added |
